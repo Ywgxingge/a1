@@ -1,12 +1,6 @@
 dubbo:
   application:
     name: TestmyProvider
-
-  protocol:
-    name: dubbo
-    port: 20880
-  scan:
-    base-packages: com.qxmz.service
 server:
   port: 8083
 spring:

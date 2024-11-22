@@ -35,6 +35,8 @@ hs_err_pid*
 autoengine/
 autohttpf/
 slaverservice/
+!Release/v1.0/AutoMeter/slaverservice
+!Release/v1.0/AutoMeter/dispatchservice
 dispatchservice/
 jm/
 BackupData/
