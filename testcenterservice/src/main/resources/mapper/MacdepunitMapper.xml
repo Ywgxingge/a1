@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zoctan.api.mapper.MacdepunitMapper">
+  <resultMap id="BaseResultMap" type="com.zoctan.api.entity.Macdepunit">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="depunitid" jdbcType="BIGINT" property="depunitid" />
+    <result column="assembleid" jdbcType="BIGINT" property="assembleid" />
+    <result column="deployunitname" jdbcType="VARCHAR" property="deployunitname" />
+    <result column="assembletype" jdbcType="VARCHAR" property="assembletype" />
+    <result column="machineid" jdbcType="BIGINT" property="machineid" />
+    <result column="machinename" jdbcType="VARCHAR" property="machinename" />
+    <result column="envid" jdbcType="BIGINT" property="envid" />
+    <result column="enviromentname" jdbcType="VARCHAR" property="enviromentname" />
+    <result column="domain" jdbcType="VARCHAR" property="domain" />
+    <result column="visittype" jdbcType="VARCHAR" property="visittype" />
+    <result column="creator" jdbcType="VARCHAR" property="creator" />
+    <result column="connectstr" jdbcType="VARCHAR" property="connectstr" />
+    <result column="projectid" jdbcType="BIGINT" property="projectid" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="lastmodify_time" jdbcType="TIMESTAMP" property="lastmodifyTime" />
+  </resultMap>
+
+
+  <resultMap id="AssembleDeployResultMap" type="com.zoctan.api.dto.AssembleDeploy">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="depunitid" jdbcType="BIGINT" property="depunitid" />
+    <result column="assembleid" jdbcType="BIGINT" property="assembleid" />
+    <result column="deployunitname" jdbcType="VARCHAR" property="deployunitname" />
+    <result column="assembletype" jdbcType="VARCHAR" property="assembletype" />
+    <result column="machineid" jdbcType="BIGINT" property="machineid" />
+    <result column="machinename" jdbcType="VARCHAR" property="machinename" />
+    <result column="envid" jdbcType="BIGINT" property="envid" />
+    <result column="enviromentname" jdbcType="VARCHAR" property="enviromentname" />
+    <result column="domain" jdbcType="VARCHAR" property="domain" />
+    <result column="visittype" jdbcType="VARCHAR" property="visittype" />
+    <result column="creator" jdbcType="VARCHAR" property="creator" />
+    <result column="connectstr" jdbcType="VARCHAR" property="connectstr" />
+    <result column="projectid" jdbcType="BIGINT" property="projectid" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="lastmodify_time" jdbcType="TIMESTAMP" property="lastmodifyTime" />
+  </resultMap>
+
+
+  <select id="findexistWithid" resultMap="BaseResultMap">
+    select * from
+    macdepunit c where c.envid=#{envid} and c.depunitid=#{depunitid}
+  </select>
+
+
+  <select id="findMacAndDepWithid" resultMap="BaseResultMap">
+    select a.enviromentname,b.machinename,c.* from
+    macdepunit c inner join enviroment a inner join machine b
+    on a.id=c.envid and b.id=c.machineid
+    <where>
+      <if test="envid != null and envid != ''"> c.envid=#{envid}</if>
+      <if test="depunitid != null and depunitid != ''">and c.depunitid=#{depunitid}</if>
+      <if test="projectid != null  and projectid != ''">and a.projectid =#{projectid}</if>
+    </where>
+    order by c.lastmodify_time  DESC
+  </select>
+
+
+  <select id="findMacAndDepWithName" resultMap="BaseResultMap">
+    select a.enviromentname,b.machinename,c.* from
+        macdepunit c inner join enviroment a inner join machine b
+        on a.id=c.envid and b.id=c.machineid
+    <where>
+      <if test="enviromentname != null and enviromentname != ''">and c.enviromentname like CONCAT('%',#{enviromentname},'%')</if>
+      <if test="deployunitname != null and deployunitname != ''">and c.deployunitname like CONCAT('%',#{deployunitname},'%')</if>
+      <if test="machinename != null  and machinename != ''">and c.machinename like CONCAT('%',#{machinename},'%')</if>
+      <if test="projectid != null  and projectid != ''">and a.projectid =#{projectid}</if>
+    </where>
+    order by lastmodify_time  DESC
+  </select>
+
+
+  <select id="findMacAndDepWithEnv" resultMap="BaseResultMap">
+    select a.enviromentname,b.ip,b.machinename,c.* from
+    macdepunit c inner join enviroment a inner join machine b
+    on a.id=c.envid and b.id=c.machineid
+    <where>
+      <if test="envid != null and envid != ''"> c.envid=#{envid}</if>
+      <if test="deployunitname != null and deployunitname != ''">and c.deployunitname like CONCAT('%',#{deployunitname},'%')</if>
+      <if test="machinename != null  and machinename != ''">and c.machinename like CONCAT('%',#{machinename},'%')</if>
+      <if test="projectid != null  and projectid != ''">and a.projectid =#{projectid}</if>
+      <if test="assembletype != null  and assembletype != ''">and c.assembletype =#{assembletype}</if>
+    </where>
+    order by lastmodify_time  DESC
+  </select>
+
+  <select id="findMacAndAssembleWithEnv" resultMap="AssembleDeployResultMap">
+    select a.enviromentname,b.ip,b.machinename,d.connectstr,d.assemblename , d.assembletype , c.* from
+    macdepunit c inner join enviroment a inner join machine b inner join enviroment_assemble d
+    on a.id=c.envid and b.id=c.machineid and c.assembleid=d.id
+    <where>
+      <if test="envid != null and envid != ''"> c.envid=#{envid}</if>
+      <if test="deployunitname != null and deployunitname != ''">and c.deployunitname like CONCAT('%',#{deployunitname},'%')</if>
+      <if test="machinename != null  and machinename != ''">and c.machinename like CONCAT('%',#{machinename},'%')</if>
+      <if test="projectid != null  and projectid != ''">and a.projectid =#{projectid}</if>
+      <if test="assembletype != null  and assembletype != ''">and c.assembletype =#{assembletype}</if>
+    </where>
+    order by lastmodify_time  DESC
+  </select>
+
+  <select id="findmachinenumbyenvidanddeployid" resultType="java.lang.Integer">
+    select COUNT(*) from macdepunit a where a.envid = #{envid} and depunitid =#{depunitid}
+  </select>
+
+
+  <select id="findmachinenumbyenvidanddeployidforup" resultType="java.lang.Integer">
+    select COUNT(*) from macdepunit a where a.envid = #{envid} and depunitid =#{depunitid} and id != #{id}
+  </select>
+
+  <select id="findmachinenumbyenvidandassemidforup" resultType="java.lang.Integer">
+    select COUNT(*) from macdepunit a where a.envid = #{envid} and assembleid = #{assembleid} and id != #{id}
+  </select>
+
+  <select id="findassembledeploybyid" resultMap="AssembleDeployResultMap">
+    select * from macdepunit
+    where  id = #{id}
+  </select>
+
+  <update id="updateMacAndDep">
+    update macdepunit set depunitid =#{depunitid}, assembleid = #{assembleid}, machineid = #{machineid}, envid = #{envid},
+     enviromentname = #{enviromentname}, deployunitname = #{deployunitname},assembletype = #{assembletype}, machinename= #{machinename},
+     visittype = #{visittype},domain= #{domain},creator = #{creator},
+    lastmodify_time = DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s')
+    where id = #{id};
+  </update>
+
+  <select id="getmacdepbyenvidanddepid" resultMap="BaseResultMap">
+    select * from macdepunit a where a.envid = #{envid} and depunitid =#{depunitid}
+  </select>
+
+  <select id="getmacdepbyenvidandassid" resultMap="BaseResultMap">
+    select * from macdepunit a where a.envid = #{envid} and assembleid =#{assembleid}
+  </select>
+
+  <delete id="deletemacdepbyenvidandassid" >
+    delete macdepunit a where a.envid = #{envid} and assembleid =#{assembleid}
+  </delete>
+
+  <select id="getenvassemblelistbyenvidandtype" resultMap="BaseResultMap">
+    select a.*  from macdepunit a  where a.envid =#{envid} and assembletype=#{assembletype}
+  </select>
+
+
+  <select id="findmachinebyid" resultMap="BaseResultMap">
+    select * from macdepunit
+    where  machineid=#{machineid}
+  </select>
+
+  <select id="findenviromentbyenvid" resultMap="BaseResultMap">
+    select * from macdepunit
+    where  envid=#{envid}
+  </select>
+
+  <select id="findassemblebyassid" resultMap="BaseResultMap">
+    select * from macdepunit
+    where  assembleid=#{assembleid}
+  </select>
+</mapper>
