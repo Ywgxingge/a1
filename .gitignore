@@ -36,7 +36,7 @@ autoengine/
 autohttpf/
 slaverservice/
 !Release/v1.0/AutoMeter/slaverservice
-!Release/v1.0/AutoMeter/dispatchservice
 dispatchservice/
+!Release/v1.0/AutoMeter/dispatchservice
 jm/
 BackupData/
