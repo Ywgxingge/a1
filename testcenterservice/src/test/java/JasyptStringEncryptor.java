@@ -26,7 +26,7 @@ public class JasyptStringEncryptor {
     System.err.println("encryptname = " + name);
 //    System.out.println(this.stringEncryptor.decrypt("k/LqLqGoeBEoMz+MLuB6cg=="));
 
-    final String password = this.stringEncryptor.encrypt("tb69@ph&2yhX");
+    final String password = this.stringEncryptor.encrypt("123456");
 //    System.out.println(this.stringEncryptor.decrypt("I6NT3SWbkubdgO2sXBEivg=="));
     System.err.println("encryptpassword = " + password);
   }
