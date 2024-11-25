@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 public interface ApicasesMapper extends MyMapper<Apicases> {
+
+    void updateApibymodelid(@Param("modelid")long modelid,@Param("modelname")String modelname);
+
     /**
      * 按微服务名或者协议名获取微服务内容
      *

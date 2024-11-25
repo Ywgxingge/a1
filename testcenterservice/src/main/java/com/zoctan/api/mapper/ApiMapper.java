@@ -25,6 +25,8 @@ public interface ApiMapper extends MyMapper<Api> {
      */
     void updateApi(Api params);
 
+    void updateApibymodelid(@Param("modelid")long modelid,@Param("modelname")String modelname);
+
     List<Api> listAllbydeploy(@Param("deployunitid") long deployunitid,@Param("modelid") long modelid);
 
     Api getresponetypebydeployandapiname(@Param("deployunitname") String deployunitname, @Param("apiname") String apiname);

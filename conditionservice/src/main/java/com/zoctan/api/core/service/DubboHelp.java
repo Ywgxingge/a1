@@ -92,16 +92,19 @@ public class DubboHelp {
     public Object CallerIServiceMethod(String Deployunit, String IService, String Version,String Group, String Method, String[] ParamTypeList, Object[] ParamValueList) throws Exception {
         Object result = null;
         try {
+            if (IServicegenericService.size() == 0) {
+                throw new Exception("初始化dubbo服务接口异常，请检查被测服务是否正常启动");
+            }
             GenericService genericService = IServicegenericService.get(Deployunit).get(IService).get(Version).get(Group);
-            if(genericService!=null)
-            {
+            if (genericService != null) {
                 RpcContext.getContext().setAttachment("generic", "gson");
                 result = genericService.$invoke(Method, ParamTypeList, ParamValueList);
+            }else
+            {
+                throw new Exception("调用dubbo服务接口异常，请检查被测服务是否正常启动");
             }
-        }
-        catch (Exception e)
-        {
-            throw new Exception("调用dubbo服务接口异常："+e.getMessage());
+        } catch (Exception e) {
+            throw new Exception("调用dubbo服务接口异常：" + e.getMessage());
         }
         return result;
     }

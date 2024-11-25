@@ -115,6 +115,13 @@ public class TestplanTestsceneController {
             long planscenenums = executeplan.getScenenums();
             for (TestplanTestscene tsc : testsceneTestcaseList) {
                 long sceneid = tsc.getTestscenenid();
+
+                Condition con=new Condition(TestplanTestscene.class);
+                con.createCriteria().andCondition("testplanid = "+planid)
+                        .andCondition("testscenenid = " + sceneid);
+                if (testplanTestsceneService.listByCondition(con).size() > 0) {
+                    return ResultGenerator.genFailedResult("当前集合中已存在此场景："+tsc.getScenename());
+                }
                 Testscene testscene = testsceneService.getById(sceneid);
                 if (testscene.getCasenums() == 0) {
                     return ResultGenerator.genFailedResult("添加失败，测试场景: " + testscene.getScenename() + " 中还没有用例，请先加载用例");
@@ -129,13 +136,18 @@ public class TestplanTestsceneController {
                     return ResultGenerator.genFailedResult("当前版本性能测试只支持单场景");
                 } else {
                     Condition con = new Condition(TestplanTestscene.class);
-                    con.createCriteria().andCondition("testplanid = " + executeplan.getId());
+                    con.createCriteria().andCondition("testplanid = " + executeplan.getId())
+                            .andCondition("testscenenid = " + testsceneTestcaseList.get(0).getTestscenenid());
                     List<TestplanTestscene> testplanTestsceneList = testplanTestsceneService.listByCondition(con);
                     if (testplanTestsceneList.size() > 0) {
-                        return ResultGenerator.genFailedResult("当前版本性能测试只支持单场景");
+                        return ResultGenerator.genFailedResult("当前集合中已存在此场景："+testsceneTestcaseList.get(0).getScenename());
                     } else {
                         TestplanTestscene testplanTestscene = testsceneTestcaseList.get(0);
                         long sceneid = testplanTestscene.getTestscenenid();
+                        Testscene testscene = testsceneService.getById(sceneid);
+                        if (testscene.getCasenums() == 0) {
+                            return ResultGenerator.genFailedResult("添加失败，测试场景: " + testscene.getScenename() + " 中还没有用例，请先加载用例");
+                        }
                         TestscenePerformance testscenePerformance = testscenePerformanceService.getBy("testsceneid", sceneid);
                         if (testscenePerformance == null) {
                             return ResultGenerator.genFailedResult("当前场景还没配置性能，请先完成配置");

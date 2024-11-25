@@ -20,12 +20,8 @@ public interface ApiService extends Service<Api> {
      */
     List<Api> findApiWithName(final Map<String, Object> params);
 
-    /**
-     * 更新Api内容
-     *
-     * @param params 参数
-     * @return 用户列表
-     */
+    void updateApibymodelid(long modelid,String modelname);
+
     void updateApi(Api params);
     List<Api> listAllbydeploy(long deployunitid,long modelid);
 

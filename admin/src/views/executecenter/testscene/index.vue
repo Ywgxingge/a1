@@ -3771,7 +3771,7 @@ export default {
       })
     },
     showApi(e) {
-      console.log('当前行：', e.apiname)
+      console.log('当前行：', e)
       if (e.servicetype === 'Http服务') {
         this.$router.push({ path: '/deployunitapi/api/list', query: { apiname: e.apiname }})
       }

@@ -28,6 +28,11 @@ private ApiMapper apiMapper;
     }
 
     @Override
+    public void updateApibymodelid(long modelid,String modelname) {
+        apiMapper.updateApibymodelid(modelid,modelname);
+    }
+
+    @Override
     public void updateApi(Api params) {
         apiMapper.updateApi(params);
 

@@ -981,7 +981,8 @@ export default {
       tmpmodelquery: {
         page: 1,
         size: 100,
-        deployunitid: ''
+        deployunitid: '',
+        servicetype: 'Http服务'
       },
       uploadData: {
         deployid: '',

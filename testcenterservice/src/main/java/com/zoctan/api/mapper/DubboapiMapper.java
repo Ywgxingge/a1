@@ -2,6 +2,7 @@ package com.zoctan.api.mapper;
 
 import com.zoctan.api.core.mapper.MyMapper;
 import com.zoctan.api.entity.Dubboapi;
+import org.apache.ibatis.annotations.Param;
 import tk.mybatis.mapper.entity.Condition;
 
 import java.util.List;
@@ -13,6 +14,9 @@ public interface DubboapiMapper extends MyMapper<Dubboapi> {
     int ifexist(Condition condition);
 
     void updateDic(Dubboapi params);
+
+    void updateApibymodelid(@Param("modelid")long modelid, @Param("modelname")String modelname);
+
 
     List<Dubboapi> listAllbydeploy(long deployunitid, long modelid);
 

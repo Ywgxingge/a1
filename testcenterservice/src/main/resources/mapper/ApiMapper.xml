@@ -70,6 +70,11 @@
     where a.deployunitid=#{deployunitid} and a.visittype=#{visittype} and a.path=#{path}
   </select>
 
+  <update id="updateApibymodelid" >
+    update api set modelname = #{modelname}
+    where modelid = #{modelid};
+  </update>
+
   <update id="updateApi" parameterType="com.zoctan.api.entity.Api">
     update api set apiname = #{apiname}, deployunitid = #{deployunitid}, deployunitname = #{deployunitname},
                    modelid = #{modelid}, modelname = #{modelname},

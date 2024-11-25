@@ -2,9 +2,11 @@ package com.zoctan.api.controller;
 
 import com.zoctan.api.core.response.Result;
 import com.zoctan.api.core.response.ResultGenerator;
+import com.zoctan.api.entity.Api;
 import com.zoctan.api.entity.Deployunit;
 import com.zoctan.api.entity.DeployunitModel;
-import com.zoctan.api.service.DeployunitModelService;
+import com.zoctan.api.entity.Dubboapi;
+import com.zoctan.api.service.*;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.bind.annotation.*;
@@ -24,18 +26,28 @@ public class DeployunitModelController {
     @Resource
     private DeployunitModelService deployunitModelService;
 
+    @Resource
+    private DeployunitService deployunitService;
+
+    @Resource
+    private ApiService apiService;
+
+    @Resource
+    private DubboapiService dubboapiService;
+
+    @Resource
+    private ApicasesService apicasesService;
+
+
     @PostMapping
     public Result add(@RequestBody DeployunitModel deployunitModel) {
 
-        Condition con=new Condition(DeployunitModel.class);
-        con.createCriteria().andCondition("deployunitid = "+deployunitModel.getDeployunitid())
-                .andCondition("modelname = '" + deployunitModel.getModelname().replace("'","''") + "'");
-        if(deployunitModelService.ifexist(con)>0)
-        {
+        Condition con = new Condition(DeployunitModel.class);
+        con.createCriteria().andCondition("deployunitid = " + deployunitModel.getDeployunitid())
+                .andCondition("modelname = '" + deployunitModel.getModelname().replace("'", "''") + "'");
+        if (deployunitModelService.ifexist(con) > 0) {
             return ResultGenerator.genFailedResult("此微服务模块已经存在");
-        }
-        else
-        {
+        } else {
             deployunitModelService.save(deployunitModel);
             return ResultGenerator.genOkResult();
         }
@@ -43,7 +55,31 @@ public class DeployunitModelController {
 
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable Long id) {
-        deployunitModelService.deleteById(id);
+        DeployunitModel deployunitModel = deployunitModelService.getById(id);
+        if (deployunitModel != null) {
+            long deployunitid = deployunitModel.getDeployunitid();
+            Deployunit deployunit = deployunitService.getById(deployunitid);
+            String servicetype = deployunit.getServicetype();
+            if (servicetype.equals("Http服务")) {
+                Condition con = new Condition(Api.class);
+                con.createCriteria().andCondition("modelid = " + id);
+                List<Api> apiList = apiService.listByCondition(con);
+                if (apiList.size() > 0) {
+                    return ResultGenerator.genFailedResult("存在正在使用此的api，无法删除");
+                }
+            }
+            if (servicetype.equals("Dubbo服务")) {
+                Condition con = new Condition(Dubboapi.class);
+                con.createCriteria().andCondition("modelid = " + id);
+                List<Dubboapi> apiList = dubboapiService.listByCondition(con);
+                if (apiList.size() > 0) {
+                    return ResultGenerator.genFailedResult("存在正在使用此的api，无法删除");
+                }
+            }
+            deployunitModelService.deleteById(id);
+        } else {
+            return ResultGenerator.genFailedResult("未找到此微服务模块");
+        }
         return ResultGenerator.genOkResult();
     }
 
@@ -72,20 +108,27 @@ public class DeployunitModelController {
      * 更新自己的资料
      */
     @PutMapping("/detail")
-    public Result updateDeploy(@RequestBody final DeployunitModel deployunit) {
-        Condition con=new Condition(DeployunitModel.class);
-        con.createCriteria().andCondition("deployunitid = "+deployunit.getDeployunitid())
-                .andCondition("modelname = '" + deployunit.getModelname().replace("'","''") + "'")
-                .andCondition("id <> " + deployunit.getId());
-        if(deployunitModelService.ifexist(con)>0)
-        {
+    public Result updateDeploy(@RequestBody final DeployunitModel deployunitModel) {
+        Condition con = new Condition(DeployunitModel.class);
+        con.createCriteria().andCondition("deployunitid = " + deployunitModel.getDeployunitid())
+                .andCondition("modelname = '" + deployunitModel.getModelname().replace("'", "''") + "'")
+                .andCondition("id <> " + deployunitModel.getId());
+        if (deployunitModelService.ifexist(con) > 0) {
             return ResultGenerator.genFailedResult("此微服务模块已经存在");
-        }
-        else
-        {
-            this.deployunitModelService.updateDeploy(deployunit);
+        } else {
+            DeployunitModel existdeployunitModel = deployunitModelService.getById(deployunitModel.getId());
+            long deployunitid = existdeployunitModel.getDeployunitid();
+            Deployunit deployunit = deployunitService.getById(deployunitid);
+            String servicetype = deployunit.getServicetype();
+            if (servicetype.equals("Http服务")) {
+                apiService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+            }
+            if (servicetype.equals("Dubbo服务")) {
+                dubboapiService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+            }
+            apicasesService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+            this.deployunitModelService.updateDeploy(deployunitModel);
             return ResultGenerator.genOkResult();
-
         }
     }
 
@@ -94,8 +137,8 @@ public class DeployunitModelController {
      */
     @PostMapping("/search")
     public Result search(@RequestBody final Map<String, Object> param) {
-        Integer page= Integer.parseInt(param.get("page").toString());
-        Integer size= Integer.parseInt(param.get("size").toString());
+        Integer page = Integer.parseInt(param.get("page").toString());
+        Integer size = Integer.parseInt(param.get("size").toString());
         PageHelper.startPage(page, size);
         final List<DeployunitModel> list = this.deployunitModelService.findDeployModelWithName(param);
         PageInfo<DeployunitModel> pageInfo = PageInfo.of(list);

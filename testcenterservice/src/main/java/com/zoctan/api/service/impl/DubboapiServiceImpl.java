@@ -41,6 +41,11 @@ public class DubboapiServiceImpl extends AbstractService<Dubboapi> implements Du
     }
 
     @Override
+    public void updateApibymodelid(long modelid, String modelname) {
+        dubboapiMapper.updateApibymodelid(modelid, modelname);
+    }
+
+    @Override
     public List<Dubboapi> listAllbydeploy(long deployunitid, long modelid) {
         return dubboapiMapper.listAllbydeploy(deployunitid, modelid);
     }

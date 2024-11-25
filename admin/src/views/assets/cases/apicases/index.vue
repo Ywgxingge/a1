@@ -4377,8 +4377,15 @@
         })
       },
       showApi(e) {
-        console.log('当前行：', e.apiname)
-        this.$router.push({ path: '/deployunitapi/api/list', query: { apiname: e.apiname }})
+        console.log('当前行：', e)
+        if (e.servicetype === 'Http服务') {
+          this.$router.push({ path: '/deployunitapi/api/list', query: { apiname: e.apiname }})
+        }
+        if (e.servicetype === 'Dubbo服务') {
+          this.$router.push({ path: '/deployunitapi/dubboapi/list', query: { apiname: e.apiname }})
+        }
+        // console.log('当前行：', e.apiname)
+        // this.$router.push({ path: '/deployunitapi/api/list', query: { apiname: e.apiname }})
       },
       showDeployUnit(e) {
         console.log('当前行：', e.deployunitname)

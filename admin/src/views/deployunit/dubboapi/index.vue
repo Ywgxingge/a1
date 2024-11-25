@@ -12,9 +12,6 @@
           <el-form-item  label="模块名:">
             <el-input style="width: 130px" v-model="search.modelname" clearable @keyup.enter.native="searchBy" placeholder="模块名"></el-input>
           </el-form-item>
-           <el-form-item  label="Url路径:">
-            <el-input style="width: 180px" v-model="search.path" clearable @keyup.enter.native="searchBy" placeholder="Url路径"></el-input>
-          </el-form-item>
           <el-form-item  label="范围:">
             <el-select v-model="search.nickname" clearable placeholder="范围"  @change="creatorselectChanged($event)">
               <el-option label="我的" value="我的" />
@@ -88,7 +85,7 @@
       <el-table-column :show-overflow-tooltip="true"  label="模块" align="center" prop="modelname" width="80"/>
       <el-table-column :show-overflow-tooltip="true"   label="版本" align="center" prop="version" width="70"/>
       <el-table-column :show-overflow-tooltip="true"   label="group" align="center" prop="dgroup" width="70"/>
-      <!--      <el-table-column label="响应格式" align="center" prop="responecontenttype" width="80"/>-->
+      <el-table-column label="响应类型" align="center" prop="responecontenttype" width="80"/>
       <el-table-column label="用例数" align="center" prop="casecounts" width="60"/>
 <!--      <el-table-column :show-overflow-tooltip="true"   label="测试维护人" align="center" prop="mnickname" width="90"/>-->
       <el-table-column :show-overflow-tooltip="true"   label="开发维护人" align="center" prop="mnickname" width="90"/>
@@ -101,7 +98,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="管理" align="center"
+      <el-table-column label="管理" align="center" width="250"
                        v-if="hasPermission('dubboapi:update')  || hasPermission('dubboapi:delete')">
         <template slot-scope="scope">
           <el-button
@@ -341,6 +338,9 @@ export default {
   },
   data() {
     return {
+      tmpapiname: '',
+      tmpdeployunitname: '',
+      tmpmodelname: '',
       id: null,
       itemKey: null,
       ParamstypeList: [],
@@ -400,7 +400,8 @@ export default {
       tmpmodelquery: {
         page: 1,
         size: 100,
-        deployunitid: ''
+        deployunitid: '',
+        servicetype: 'Dubbo服务'
       },
       dicParamsQuery: {
         page: 1, // 页码
@@ -429,6 +430,16 @@ export default {
     this.Headertabledatas = [
       { id: '', keyname: '', keytype: '', keydefaultvalue: '', paramstype: 'int', creatorid: this.accountId, creator: this.nickname }
     ]
+  },
+
+  activated() {
+    console.log('接收行：', this.$route.query.apiname)
+    this.tmpapiname = this.$route.query.apiname
+    this.search.projectid = window.localStorage.getItem('pid')
+    this.getdubboapiList()
+    this.getdepunitLists()
+    this.getaccountLists()
+    this.getparamstypeList()
   },
 
   methods: {
@@ -603,6 +614,9 @@ export default {
      */
     getdubboapiList() {
       this.listLoading = true
+      this.search.apiname = this.tmpapiname
+      this.search.deployunitname = this.tmpdeployunitname
+      this.search.modelname = this.tmpmodelname
       search(this.search).then(response => {
         this.dubboapiList = response.data.list
         this.total = response.data.total
@@ -624,6 +638,9 @@ export default {
       })
       this.listLoading = false
       this.btnLoading = false
+      this.tmpapiname = this.search.apiname
+      this.tmpdeployunitname = this.search.deployunitname
+      this.tmpmodelname = this.search.modelname
     },
 
     /**
@@ -754,6 +771,12 @@ export default {
       this.tmpdubboapi.creatorid = this.accountId
       this.tmpdubboapi.mnickname = this.dubboapiList[index].mnickname
       this.tmpdubboapi.mid = this.dubboapiList[index].mid
+      this.tmpmodelquery.deployunitid = this.tmpdubboapi.deployunitid
+      searchdeployunitmodel(this.tmpmodelquery).then(response => {
+        this.modelList = response.data.list
+      }).catch(res => {
+        this.$message.error('加载服务模块列表失败')
+      })
     },
     /**
      * 更新秘钥

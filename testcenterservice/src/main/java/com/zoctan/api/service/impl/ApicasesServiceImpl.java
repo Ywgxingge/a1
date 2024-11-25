@@ -30,6 +30,10 @@ private ApicasesMapper apicasesMapper;
     private ExecuteplanTestcaseMapper executeplanTestcaseMapper;
 
 
+    @Override
+    public void updateApibymodelid(long modelid, String modelname) {
+        apicasesMapper.updateApibymodelid(modelid,modelname);
+    }
 
     @Override
     public List<Apicases> findApiCaseWithName(Map<String, Object> params) {

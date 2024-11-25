@@ -104,4 +104,9 @@
     FROM apicases WHERE apiid = #{apiid}
   </select>
 
+  <update id="updateApibymodelid" >
+    update apicases set modelname = #{modelname}
+    where modelid = #{modelid};
+  </update>
+
 </mapper>

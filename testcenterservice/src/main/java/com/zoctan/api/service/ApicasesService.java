@@ -12,6 +12,8 @@ import java.util.Map;
 * @date 2020/09/11
 */
 public interface ApicasesService extends Service<Apicases> {
+    void updateApibymodelid(long modelid,String modelname);
+
     /**
      * 按微服务名或者协议名获取微服务内容
      *
