@@ -32,7 +32,9 @@
     <where>
       <if test="deployunitname != null and deployunitname != ''">a.deployunitname =#{deployunitname}</if>
       <if test="modelname != null  and modelname != ''">and a.modelname =#{modelname}</if>
-      <if test="apiname != null  and apiname != ''">and a.apiname =#{apiname}</if>
+      <if test="apiname != null  and apiname != ''">and a.apiname   like CONCAT('%',#{apiname},'%')</if>
+      <if test="version != null  and version != ''">and a.version  like CONCAT('%',#{version},'%')</if>
+      <if test="dgroup != null  and dgroup != ''">and a.dgroup  like CONCAT('%',#{dgroup},'%')</if>
       <if test="projectid != null  and projectid != ''">and a.projectid =#{projectid}</if>
     </where>
     order by lastmodify_time  DESC

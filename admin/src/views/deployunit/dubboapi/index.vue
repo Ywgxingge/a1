@@ -1,16 +1,32 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
-      <el-form :inline="true" >
+      <el-form :inline="true" style="width: 1300px" >
          <span v-if="hasPermission('api:search')">
-          <el-form-item  label="API名:">
-            <el-input style="width: 130px" v-model="search.apiname" clearable @keyup.enter.native="searchBy" placeholder="API名"></el-input>
-          </el-form-item>
+
           <el-form-item  label="微服务名:">
-            <el-input style="width: 130px" v-model="search.deployunitname" clearable @keyup.enter.native="searchBy" placeholder="微服务名"></el-input>
+              <el-select v-model="search.deployunitname"  filterable clearable placeholder="微服务"
+            @change="deployunitselectChanged($event)">
+            <div v-for="(depunitname, index) in deployunitList" :key="index">
+              <el-option :label="depunitname.deployunitname" :value="depunitname.deployunitname" required/>
+            </div>
+          </el-select>
           </el-form-item>
-          <el-form-item  label="模块名:">
-            <el-input style="width: 130px" v-model="search.modelname" clearable @keyup.enter.native="searchBy" placeholder="模块名"></el-input>
+          <el-form-item  label="Interfaces:">
+            <el-select v-model="search.modelname" filterable clearable placeholder="Interfaces" @change="modelselectChanged($event)">
+            <div v-for="(model, index) in modelList" :key="index">
+              <el-option :label="model.modelname" :value="model.modelname" required/>
+            </div>
+          </el-select>
+          </el-form-item>
+           <el-form-item  label="API名:">
+            <el-input  v-model="search.apiname" clearable @keyup.enter.native="searchBy" placeholder="API名"></el-input>
+          </el-form-item>
+            <el-form-item  label="版本:">
+            <el-input  v-model="search.version" clearable @keyup.enter.native="searchBy" placeholder="版本"></el-input>
+          </el-form-item>
+            <el-form-item  label="Group:">
+            <el-input  v-model="search.dgroup" clearable @keyup.enter.native="searchBy" placeholder="Group"></el-input>
           </el-form-item>
           <el-form-item  label="范围:">
             <el-select v-model="search.nickname" clearable placeholder="范围"  @change="creatorselectChanged($event)">
@@ -22,7 +38,6 @@
             <el-button type="primary" @click="searchBy" :loading="btnLoading">查询</el-button>
           </el-form-item>
 
-        </span>
         <el-form-item>
           <el-button
             type="success"
@@ -55,6 +70,7 @@
 <!--          >批量删除-->
 <!--          </el-button>-->
         </el-form-item>
+         </span>
       </el-form>
     </div>
     <el-table
@@ -341,6 +357,8 @@ export default {
       tmpapiname: '',
       tmpdeployunitname: '',
       tmpmodelname: '',
+      tmpversion: null,
+      tmpdgroup: null,
       id: null,
       itemKey: null,
       ParamstypeList: [],
@@ -411,6 +429,11 @@ export default {
       search: {
         page: 1,
         size: 10,
+        apiname: null,
+        deployunitname: null,
+        modelname: null,
+        version: null,
+        dgroup: null,
         servicetype: 'Dubbo服务',
         projectid: ''
       }
@@ -444,6 +467,14 @@ export default {
 
   methods: {
     unix2CurrentTime,
+
+    creatorselectChanged(e) {
+      if (e === '全部') {
+        this.search.mid = null
+      } else {
+        this.search.mid = this.accountId
+      }
+    },
 
     showDeployUnit(e) {
       console.log('当前行：', e.deployunitname)
@@ -617,6 +648,8 @@ export default {
       this.search.apiname = this.tmpapiname
       this.search.deployunitname = this.tmpdeployunitname
       this.search.modelname = this.tmpmodelname
+      this.search.version = this.tmpversion
+      this.search.dgroup = this.tmpdgroup
       search(this.search).then(response => {
         this.dubboapiList = response.data.list
         this.total = response.data.total
@@ -641,6 +674,8 @@ export default {
       this.tmpapiname = this.search.apiname
       this.tmpdeployunitname = this.search.deployunitname
       this.tmpmodelname = this.search.modelname
+      this.tmpversion = this.search.version
+      this.tmpdgroup = this.search.dgroup
     },
 
     /**
