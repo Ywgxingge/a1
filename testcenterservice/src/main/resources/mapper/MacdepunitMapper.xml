@@ -139,11 +139,11 @@
   </select>
 
   <select id="getmacdepbyenvidandassid" resultMap="BaseResultMap">
-    select * from macdepunit a where a.envid = #{envid} and assembleid =#{assembleid}
+    select * from macdepunit a where a.envid = #{envid} and a.assembleid =#{assembleid}
   </select>
 
   <delete id="deletemacdepbyenvidandassid" >
-    delete macdepunit a where a.envid = #{envid} and assembleid =#{assembleid}
+    delete from  macdepunit  where envid = #{envid} and assembleid = #{assembleid}
   </delete>
 
   <select id="getenvassemblelistbyenvidandtype" resultMap="BaseResultMap">

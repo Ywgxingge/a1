@@ -41,6 +41,14 @@ public class DubboHelp {
 
     private HashMap<String, HashMap<String,HashMap<String, HashMap<String, GenericService>>>> IServicegenericService=new HashMap<>();
 
+    public void TestService()  {
+        ReferenceConfig<GenericService> referenceConfig = new ReferenceConfig<>();
+        referenceConfig.setRegistry(registryConfig);
+        referenceConfig.setApplication(applicationConfig);
+        referenceConfig.setInterface("test"); // rpc接口
+        referenceConfig.setGeneric("true"); // 重点: 设置泛化调用
+        GenericService genericService = referenceConfig.get();
+    }
     public void InitIServicegenericService(String Deployunit, String IService, String Version,String Group) throws Exception {
         // 创建服务引用配置, reference封装了与注册中心以及提供者的连接, 是个很重的实例
         try {

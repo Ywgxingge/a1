@@ -1,9 +1,14 @@
 package com.zoctan.api.controller;
 
+import com.alibaba.nacos.api.NacosFactory;
+import com.alibaba.nacos.api.naming.NamingService;
+import com.alibaba.nacos.api.naming.pojo.Instance;
+import com.alibaba.nacos.api.naming.pojo.ListView;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.zoctan.api.core.response.Result;
 import com.zoctan.api.core.response.ResultGenerator;
+import com.zoctan.api.core.service.DubboHelp;
 import com.zoctan.api.entity.Enviroment;
 import com.zoctan.api.entity.EnviromentAssemble;
 import com.zoctan.api.entity.Macdepunit;
@@ -12,6 +17,7 @@ import com.zoctan.api.service.EnviromentAssembleService;
 import com.zoctan.api.service.MacdepunitService;
 import com.zoctan.api.service.MachineService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.zookeeper.ZooKeeper;
 import org.springframework.web.bind.annotation.*;
 import tk.mybatis.mapper.entity.Condition;
 
@@ -121,62 +127,99 @@ public class EnviromentAssembleController {
     }
 
     @PostMapping("/runtest")
-    public Result runtest(@RequestBody final Map<String, Object> param) throws SQLException {
+    public Result runtest(@RequestBody final Map<String, Object> param) throws SQLException, InterruptedException {
         Long machineid = Long.parseLong(param.get("machineid").toString());
         String machinename = param.get("machinename").toString();
         String visittype = param.get("visittype").toString();
         String assembletype = param.get("assembletype").toString();
         String ConStr = param.get("constr").toString();
-        String[] ConnetcArray = ConStr.split(",");
-        if (ConnetcArray.length < 4) {
-            return ResultGenerator.genFailedResult("连接字格式错误，请检查：" + ConStr);
-        }
-        String username = ConnetcArray[0];
-        String pass = ConnetcArray[1];
-        String port = ConnetcArray[2];
-        String dbname = ConnetcArray[3];
-        String DBUrl = "";
-        if (assembletype.equals("mysql")) {
-            DBUrl = "jdbc:mysql://";
-        }
-        if (assembletype.equals("oracle")) {
-            DBUrl = "jdbc:oracle:thin:@//";
-        }
-        if (assembletype.equals("pgsql")) {
-            DBUrl = "jdbc:pgsql://";
-        }
-        if (assembletype.equals("金仓")) {
-            DBUrl = "jdbc:kingbase8://";
-        }
-        String Url = "";
-        if (visittype.equalsIgnoreCase("IP")) {
-            Machine machine = machineService.getBy("id", machineid);
-            if (machine == null) {
-                return ResultGenerator.genFailedResult(machinename + " 该服务器不存在，请检查是否已经被删除！");
+        if (assembletype.equals("nacos")||assembletype.equals("zookeeper")) {
+            if(assembletype.equals("nacos")) {
+                try {
+                    NamingService namingService = NacosFactory.createNamingService(ConStr);
+                    ListView<String> servicelist= namingService.getServicesOfServer(1,Integer.MAX_VALUE);
+//                    for (String sn:servicelist.getData()){
+//                        List<Instance> instanceList = namingService.getAllInstances(sn);
+//                        for (Instance ins:instanceList){
+//                            ins.getServiceName();
+//                        }
+//                    }
+                }
+                catch (Exception ex) {
+                    return ResultGenerator.genFailedResult("连接nacos异常！："+ex.getMessage());
+                }
             }
-            Url = machine.getIp();
-            DBUrl = DBUrl + Url + ":" + port + "/" + dbname;
-        } else {
-            String domain = param.get("domain").toString();
-            Url = domain;
-            DBUrl = DBUrl + Url + "/" + dbname;
-        }
-        String LastDBUrl = "";
-        if (assembletype.equals("mysql")) {
-            LastDBUrl = DBUrl + "?useUnicode=true&useSSL=false&allowMultiQueries=true&characterEncoding=utf-8&useLegacyDatetimeCode=false&serverTimezone=UTC";
-        } else {
-            LastDBUrl = DBUrl;
-        }
-        Connection conn = null;
-        try {
-            EnviromentAssembleController.log.info("assembletype is:"+assembletype);
-            EnviromentAssembleController.log.info("LastDBUrl is:"+LastDBUrl);
-            conn = DriverManager.getConnection(LastDBUrl, username, pass);//获取连接
-        } catch (Exception ex) {
-            return ResultGenerator.genFailedResult("连接失败,请检查连接字：" + DBUrl + " ，异常原因：" + ex.getMessage());
-        } finally {
-            if (conn != null) {
-                conn.close();
+            if(assembletype.equals("zookeeper")) {
+                ZooKeeper zooKeeper =null;
+                try {
+                    ConStr = ConStr.replace("zookeeper://","");
+                    zooKeeper = new ZooKeeper(ConStr, 3000, event -> {
+                    });
+                    List<String> zklist= zooKeeper.getChildren("/",true);
+//                    for (String zk:zklist){
+//                        System.out.println("zookeeper节点："+zk);
+//                    }
+                }
+                catch (Exception ex) {
+                    return ResultGenerator.genFailedResult("连接zookeeper异常！："+ex.getMessage());
+                }
+                finally {
+                    zooKeeper.close();
+                }
+            }
+        }else
+        {
+            String[] ConnetcArray = ConStr.split(",");
+            if (ConnetcArray.length < 4) {
+                return ResultGenerator.genFailedResult("连接字格式错误，请检查：" + ConStr);
+            }
+            String username = ConnetcArray[0];
+            String pass = ConnetcArray[1];
+            String port = ConnetcArray[2];
+            String dbname = ConnetcArray[3];
+            String DBUrl = "";
+            if (assembletype.equals("mysql")) {
+                DBUrl = "jdbc:mysql://";
+            }
+            if (assembletype.equals("oracle")) {
+                DBUrl = "jdbc:oracle:thin:@//";
+            }
+            if (assembletype.equals("pgsql")) {
+                DBUrl = "jdbc:pgsql://";
+            }
+            if (assembletype.equals("金仓")) {
+                DBUrl = "jdbc:kingbase8://";
+            }
+            String Url = "";
+            if (visittype.equalsIgnoreCase("IP")) {
+                Machine machine = machineService.getBy("id", machineid);
+                if (machine == null) {
+                    return ResultGenerator.genFailedResult(machinename + " 该服务器不存在，请检查是否已经被删除！");
+                }
+                Url = machine.getIp();
+                DBUrl = DBUrl + Url + ":" + port + "/" + dbname;
+            } else {
+                String domain = param.get("domain").toString();
+                Url = domain;
+                DBUrl = DBUrl + Url + "/" + dbname;
+            }
+            String LastDBUrl = "";
+            if (assembletype.equals("mysql")) {
+                LastDBUrl = DBUrl + "?useUnicode=true&useSSL=false&allowMultiQueries=true&characterEncoding=utf-8&useLegacyDatetimeCode=false&serverTimezone=UTC";
+            } else {
+                LastDBUrl = DBUrl;
+            }
+            Connection conn = null;
+            try {
+                EnviromentAssembleController.log.info("assembletype is:"+assembletype);
+                EnviromentAssembleController.log.info("LastDBUrl is:"+LastDBUrl);
+                conn = DriverManager.getConnection(LastDBUrl, username, pass);//获取连接
+            } catch (Exception ex) {
+                return ResultGenerator.genFailedResult("连接失败,请检查连接字：" + DBUrl + " ，异常原因：" + ex.getMessage());
+            } finally {
+                if (conn != null) {
+                    conn.close();
+                }
             }
         }
         return ResultGenerator.genOkResult("连接成功！");

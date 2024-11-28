@@ -197,7 +197,7 @@ public class MacdepunitController {
         {
             enviromentAssembleService.deleteById(assembleid);
         }
-        Long macassenbleid=assembleDeploy.getId();
+        Long macassenbleid=assembleDeploy.getAssembleid();
 
         List<Macdepunit> macdepunits= macdepunitService.getmacdepbyenvidandassid(assembleDeploy.getEnvid(),macassenbleid);
         //Macdepunit macdepunit=macdepunitService.getById(macassenbleid);

@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
-      <el-form :inline="true" style="width: 1200px">
+      <el-form :inline="true" style="width: 1300px">
 
 <!--        </el-form>-->
 <!--      <el-form :inline="true">-->
@@ -9,16 +9,14 @@
 
           <el-form-item label="微服务：">
             <el-select style="width: 120px" v-model="search.deployunitname" filterable placeholder="微服务" clearable @change="deployunitselectChanged($event)">
-              <el-option label="请选择" value="请选择" />
               <div v-for="(depname, index) in deployunitList" :key="index">
                 <el-option :label="depname.deployunitname" :value="depname.deployunitname"/>
               </div>
             </el-select>
           </el-form-item>
 
-          <el-form-item label="模块：">
-            <el-select style="width: 120px" v-model="search.modelname" filterable placeholder="模块" clearable @change="searchmodelselectChanged($event)">
-              <el-option label="请选择" value="请选择" />
+          <el-form-item label="Interface：">
+            <el-select style="width: 120px" v-model="search.modelname" filterable placeholder="Interface" clearable @change="searchmodelselectChanged($event)">
               <div v-for="(model, index) in modelList" :key="index">
                 <el-option :label="model.modelname" :value="model.modelname"/>
               </div>
@@ -27,20 +25,14 @@
 
           <el-form-item label="API：">
             <el-select style="width: 120px" v-model="search.apiname" filterable placeholder="API" clearable @change="searchapiselectChanged($event)">
-              <el-option label="请选择" value="请选择" />
               <div v-for="(api, index) in apiList" :key="index">
                 <el-option :label="api.apiname" :value="api.apiname"/>
               </div>
             </el-select>
           </el-form-item>
 
-           <el-form-item  label="Url路径:">
-            <el-input style="width: 130px" v-model="search.path" clearable @keyup.enter.native="searchBy" placeholder="Url路径"></el-input>
-          </el-form-item>
-
           <el-form-item label="用例类型：">
           <el-select style="width: 120px" v-model="search.casetype" placeholder="用例类型" clearable>
-            <el-option label="请选择" value />
             <el-option label="功能" value="功能"></el-option>
             <el-option label="性能" value="性能"></el-option>
           </el-select>
@@ -54,7 +46,7 @@
           </el-select>
          </el-form-item>
 
-          <el-form-item label="用例：">
+          <el-form-item label="用例名：">
             <el-input   clearable v-model="search.casename" clearable @keyup.enter.native="searchBy" placeholder="用例" style="width:150px">
             </el-input>
           </el-form-item>
@@ -175,6 +167,7 @@
       </el-table-column>
 
       <el-table-column label="用例名" :show-overflow-tooltip="true" align="center" prop="casename" width="100"/>
+      <el-table-column label="类型" align="center" prop="casetype" width="60"/>
       <el-table-column :show-overflow-tooltip="true" label="微服务" align="center" prop="deployunitname" width="140">
         <template slot-scope="scope">
           <el-button
@@ -185,9 +178,10 @@
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column :show-overflow-tooltip="true" label="服务类型" align="center" prop="servicetype" width="85">
-      </el-table-column>
+<!--      <el-table-column :show-overflow-tooltip="true" label="服务类型" align="center" prop="servicetype" width="85">-->
+<!--      </el-table-column>-->
       <el-table-column :show-overflow-tooltip="true" label="协议" align="center" prop="protocal" width="80"/>
+      <el-table-column :show-overflow-tooltip="true" label="Interface" align="center" prop="modelname" width="100"/>
       <el-table-column :show-overflow-tooltip="true" label="API" align="center" prop="apiname" width="130">
         <template slot-scope="scope">
           <el-button
@@ -199,8 +193,6 @@
         </template>
       </el-table-column>
 <!--      <el-table-column label="Jmeter-Class" align="center" prop="casejmxname" width="100"/>-->
-      <el-table-column label="类型" align="center" prop="casetype" width="60"/>
-      <el-table-column :show-overflow-tooltip="true" label="模块" align="center" prop="modelname" width="100"/>
       <!--      <el-table-column label="线程" align="center" prop="threadnum" width="50"/>-->
 <!--      <el-table-column label="循环" align="center" prop="loops" width="50"/>-->
       <el-table-column :show-overflow-tooltip="true" label="用例描述" align="center" prop="casecontent" width="80"/>
@@ -5772,11 +5764,16 @@
             this.search.modelid = this.modelList[i].id
           }
         }
-        getapiListbydeploy(this.search).then(response => {
+        getdubboapiListbydeploy(this.search).then(response => {
           this.apiList = response.data
         }).catch(res => {
           this.$message.error('加载api列表失败')
         })
+        // getapiListbydeploy(this.search).then(response => {
+        //   this.apiList = response.data
+        // }).catch(res => {
+        //   this.$message.error('加载api列表失败')
+        // })
       },
 
       searchapiselectChanged(e) {
