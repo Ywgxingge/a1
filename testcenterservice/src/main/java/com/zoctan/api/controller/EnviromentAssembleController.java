@@ -9,6 +9,7 @@ import com.github.pagehelper.PageInfo;
 import com.zoctan.api.core.response.Result;
 import com.zoctan.api.core.response.ResultGenerator;
 import com.zoctan.api.core.service.DubboHelp;
+import com.zoctan.api.dto.AssembleDeploy;
 import com.zoctan.api.entity.Enviroment;
 import com.zoctan.api.entity.EnviromentAssemble;
 import com.zoctan.api.entity.Macdepunit;
@@ -25,6 +26,8 @@ import javax.annotation.Resource;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -111,6 +114,35 @@ public class EnviromentAssembleController {
         List<EnviromentAssemble> list = enviromentAssembleService.listByCondition(con);
 //        List<EnviromentAssemble> list = enviromentAssembleService.listAll();
         return ResultGenerator.genOkResult(list);
+    }
+
+    @PostMapping("/getregister")
+    public Result getregister(@RequestBody final Map<String, Object> param) {
+        Integer projectid = Integer.parseInt(param.get("projectid").toString());
+        Integer envid = Integer.parseInt(param.get("envid").toString());
+        Condition con = new Condition(EnviromentAssemble.class);
+        con.createCriteria().andCondition("projectid = " + projectid);
+        List<EnviromentAssemble> list = enviromentAssembleService.listByCondition(con);
+        List<EnviromentAssemble> newlist=new ArrayList<>();
+        for (EnviromentAssemble enviromentAssemble : list) {
+            if(enviromentAssemble.getAssembletype().equals("nacos")||enviromentAssemble.getAssembletype().equals("zookeeper"))
+            {
+                newlist.add(enviromentAssemble);
+            }
+        }
+        Map<String, Object> mcparam = new HashMap<>();
+        mcparam.put("envid", envid);
+        mcparam.put("assembletype", "组件");
+        List<AssembleDeploy> macdepunitList = macdepunitService.findMacAndAssembleWithEnv(mcparam);
+        List<EnviromentAssemble> resultlist=new ArrayList<>();
+
+        for (AssembleDeploy macdepunit : macdepunitList) {
+            for (EnviromentAssemble enviromentAssemble : newlist) {
+                if (enviromentAssemble.getId().equals(macdepunit.getAssembleid())) {
+                    resultlist.add(enviromentAssemble);                }
+            }
+        }
+        return ResultGenerator.genOkResult(resultlist);
     }
 
     /**

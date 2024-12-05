@@ -31,6 +31,14 @@ export function searchdeployunitmodel(deployunitForm) {
   })
 }
 
+export function exportfromregister(deployunitForm) {
+  return request({
+    url: '/deployunit/model/exportfromregister',
+    method: 'post',
+    data: deployunitForm
+  })
+}
+
 export function adddeployunitmodel(deployunitForm) {
   return request({
     url: '/deployunit/model',

@@ -54,10 +54,10 @@
       <el-table-column :show-overflow-tooltip="true"  label="服务名" align="center" prop="deployunitname" width="150"/>
       <el-table-column label="协议" align="center" prop="protocal" width="80"/>
       <el-table-column  :show-overflow-tooltip="true"  label="访问端口" align="center" prop="port" width="80"/>
-      <el-table-column :show-overflow-tooltip="true"  label="基础路径" align="center" prop="baseurl" width="150"/>
+      <el-table-column :show-overflow-tooltip="true"  label="基础路径" align="center" prop="baseurl" width="70"/>
       <el-table-column label="API数" align="center" prop="apicounts" sortable width="80"/>
       <el-table-column label="维护人" align="center" prop="creator" width="80"/>
-      <el-table-column :show-overflow-tooltip="true"  label="描述" align="center" prop="memo" width="150"/>
+      <el-table-column :show-overflow-tooltip="true"  label="描述" align="center" prop="memo" width="70"/>
 
       <el-table-column label="创建时间" align="center" prop="createTime" sortable width="140">
         <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>

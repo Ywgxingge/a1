@@ -56,7 +56,7 @@
       <el-table-column  :show-overflow-tooltip="true"  label="访问端口" align="center" prop="port" width="80"/>
       <el-table-column label="API数" align="center" prop="apicounts" sortable width="80"/>
       <el-table-column label="维护人" align="center" prop="creator" width="80"/>
-      <el-table-column :show-overflow-tooltip="true"  label="描述" align="center" prop="memo" width="150"/>
+      <el-table-column :show-overflow-tooltip="true"  label="描述" align="center" prop="memo" width="70"/>
 
       <el-table-column label="创建时间" align="center" prop="createTime" sortable width="140">
         <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
@@ -69,7 +69,12 @@
                        v-if="hasPermission('depunit:update')  || hasPermission('depunit:delete')">
         <template slot-scope="scope">
           <div class="optionDiv" style="white-space: nowrap; display: inline-block">
-
+            <el-button
+              type="primary"
+              size="mini"
+              v-if="hasPermission('depunit:delete') && scope.row.id !== id"
+              @click.native.prevent="showmodelsDialog(scope.$index)"
+            >Interfaces</el-button>
             <el-button
               type="warning"
               size="mini"
@@ -82,12 +87,7 @@
               v-if="hasPermission('depunit:delete') && scope.row.id !== id"
               @click.native.prevent="removedepunit(scope.$index)"
             >删除</el-button>
-            <el-button
-              type="primary"
-              size="mini"
-              v-if="hasPermission('depunit:delete') && scope.row.id !== id"
-              @click.native.prevent="showmodelsDialog(scope.$index)"
-            >Interfaces</el-button>
+
           </div>
         </template>
       </el-table-column>
@@ -197,8 +197,15 @@
               type="primary"
               size="mini"
               icon="el-icon-plus"
-              @click.native.prevent="showAddModelsDialog"
+              @click.native.prevent="showAddModelsRegisterDialog"
             >注册中心导入Interfaces</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button
+              type="success"
+              size="mini"
+              @click.native.prevent="searchdm"
+            >刷新</el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -217,8 +224,10 @@
             <span v-text="modelgetIndex(scope.$index)"></span>
           </template>
         </el-table-column>
-        <el-table-column :show-overflow-tooltip="true"  label="Interfaces名" align="center" prop="modelname" width="300"/>
-        <el-table-column :show-overflow-tooltip="true"  label="备注" align="center" prop="memo" width="200"/>
+        <el-table-column :show-overflow-tooltip="true"  label="Interfaces名" align="center" prop="modelname" width="200"/>
+        <el-table-column :show-overflow-tooltip="true"  label="版本" align="center" prop="version" width="100"/>
+        <el-table-column :show-overflow-tooltip="true"  label="分组" align="center" prop="dgroup" width="100"/>
+        <el-table-column :show-overflow-tooltip="true"  label="备注" align="center" prop="memo" width="100"/>
         <el-table-column label="管理" align="center">
           <template slot-scope="scope">
             <el-button
@@ -255,6 +264,24 @@
                     v-model="tmpmodel.modelname"
           />
         </el-form-item>
+        <el-form-item label="版本" prop="version" required>
+          <el-input style="width: 500px" placeholder="版本"
+                    type="text"
+                    maxlength="40"
+                    prefix-icon="el-icon-edit"
+                    auto-complete="off"
+                    v-model="tmpmodel.version"
+          />
+        </el-form-item>
+        <el-form-item label="分组" prop="dgroup" required>
+          <el-input style="width: 500px" placeholder="分组"
+                    type="text"
+                    maxlength="40"
+                    prefix-icon="el-icon-edit"
+                    auto-complete="off"
+                    v-model="tmpmodel.dgroup"
+          />
+        </el-form-item>
         <el-form-item label="备注" prop="memo" >
           <el-input style="width: 500px"
                     type="text"
@@ -284,13 +311,51 @@
         >修改</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="注册中心导入" width="800px"  :visible.sync="exportdialogFormVisible">
+      <el-form
+        status-icon
+        class="small-space"
+        label-position="left"
+        label-width="120px"
+        style="width: 400px; margin-left:50px;"
+        :model="tmpregistercenter"
+        ref="tmpregistercenter"
+      >
+        <el-form-item label="执行环境" prop="enviromentname"  required>
+          <el-select v-model="tmpregistercenter.enviromentname" placeholder="执行环境" style="width: 500px" @change="enviromentselectChanged($event)">
+            <div v-for="(envname, index) in enviromentnameList" :key="index">
+              <el-option :label="envname.enviromentname" :value="envname.enviromentname" required/>
+            </div>
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="注册中心" prop="assemblename"  required>
+          <el-select v-model="tmpregistercenter.assemblename" placeholder="执行环境" style="width: 500px" @change="enviromentassembleselectChanged($event)">
+            <div v-for="(assemblename, index) in enviromentassembleList" :key="index">
+              <el-option :label="assemblename.assemblename" :value="assemblename.assemblename" required/>
+            </div>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click.native.prevent="exportdialogFormVisible = false">取消</el-button>
+        <el-button
+          type="success"
+          @click.native.prevent="exportfromregister"
+        >导入</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 <script>
 import { search, adddepunit, updatedepunit, removedepunit } from '@/api/deployunit/depunit'
 import { unix2CurrentTime } from '@/utils'
 import { mapGetters } from 'vuex'
-import { searchdeployunitmodel, adddeployunitmodel, updatedeployunitmodel, removedeployunitmodel } from '@/api/deployunit/depunitmodel'
+import { getenviromentallList as getenviromentallList } from '@/api/enviroment/testenviroment'
+import { searchdeployunitmodel, adddeployunitmodel, updatedeployunitmodel, removedeployunitmodel, exportfromregister } from '@/api/deployunit/depunitmodel'
+import { getregister } from '@/api/enviroment/enviromentassemble'
 
 export default {
   name: '微服务',
@@ -319,12 +384,16 @@ export default {
       itemmodelKey: null,
       tmpdeployunitname: null,
       tmpprotocal: null,
+      enviromentnameList: [], // 环境列表
+      IterfaceList: [],
+      enviromentassembleList: [],
       depunitList: [], // 服务列表
       modelsList: [], // 服务Interfaces列表
       listLoading: false, // 数据加载等待动画
       total: 0, // 数据总数
       dialogStatus: 'add',
       modeldialogStatus: 'add',
+      exportdialogFormVisible: false,
       dialogFormVisible: false,
       ModelsFormVisible: false,
       modeldialogFormVisible: false,
@@ -350,6 +419,16 @@ export default {
         creator: '',
         projectid: ''
       },
+      tmpregistercenter: {
+        page: 1,
+        size: 10,
+        deployunitid: '',
+        enviromentname: '',
+        assemblename: '',
+        envid: '',
+        assembleid: '',
+        projectid: ''
+      },
       tmpdeploymodel: {
         page: 1,
         size: 10,
@@ -359,6 +438,8 @@ export default {
         id: '',
         deployunitid: '',
         modelname: '',
+        version: '',
+        dgroup: '',
         memo: '',
         creator: ''
       },
@@ -388,6 +469,7 @@ export default {
     // this.$route.query.apicasedepunitname = ''
     this.search.accountId = this.accountId
     this.search.projectid = window.localStorage.getItem('pid')
+    this.tmpregistercenter.projectid = window.localStorage.getItem('pid')
     // this.getdepunitList()
     console.log(window.localStorage.getItem('pid'))
   },
@@ -398,6 +480,7 @@ export default {
     this.search.projectid = window.localStorage.getItem('pid')
     console.log(this.search)
     this.getdepunitList()
+    this.getenviromentallList()
   },
 
   updated() {
@@ -406,6 +489,45 @@ export default {
 
   methods: {
     unix2CurrentTime,
+    searchdm() {
+      this.searchdeployunitmodel()
+    },
+
+    enviromentselectChanged(e) {
+      for (let i = 0; i < this.enviromentnameList.length; i++) {
+        if (this.enviromentnameList[i].enviromentname === e) {
+          this.tmpregistercenter.envid = this.enviromentnameList[i].id
+        }
+        // 通过环境id获取注册中心
+        this.getregister(this.tmpregistercenter)
+        console.log(this.enviromentnameList[i].id)
+      }
+    },
+
+    enviromentassembleselectChanged(e) {
+      for (let i = 0; i < this.enviromentassembleList.length; i++) {
+        if (this.enviromentassembleList[i].assemblename === e) {
+          this.tmpregistercenter.assembleid = this.enviromentassembleList[i].id
+        }
+      }
+    },
+
+    getenviromentallList() {
+      getenviromentallList(this.search).then(response => {
+        this.enviromentnameList = response.data
+      }).catch(res => {
+        this.$message.error('加载环境列表失败')
+      })
+    },
+
+    getregister() {
+      getregister(this.tmpregistercenter).then(response => {
+        this.enviromentassembleList = response.data
+      }).catch(res => {
+        this.$message.error('加载环境列表失败')
+      })
+    },
+
     renderHeader(h, { column, $index }) {
       // 获取操作按钮组的元素
       const opts = document.getElementsByClassName('optionDiv')
@@ -463,6 +585,19 @@ export default {
       this.tmpdeployunitname = this.search.deployunitname
       this.tmpprotocal = this.search.protocal
       this.listLoading = false
+    },
+
+    exportfromregister() {
+      exportfromregister(this.tmpregistercenter)
+      this.exportdialogFormVisible = false
+      this.$message.success('导入中。。。。。请稍后刷新页面查看')
+      // exportfromregister(this.tmpregistercenter).then(response => {
+      //   this.IterfaceList = response.data.list
+      //   this.total = response.data.total
+      //   this.exportdialogFormVisible = false
+      // }).catch(res => {
+      //   this.$message.error('搜索失败')
+      // })
     },
 
     /**
@@ -570,6 +705,8 @@ export default {
       this.modeldialogStatus = 'update'
       this.tmpmodel.id = this.modelsList[index].id
       this.tmpmodel.modelname = this.modelsList[index].modelname
+      this.tmpmodel.version = this.modelsList[index].version
+      this.tmpmodel.dgroup = this.modelsList[index].dgroup
       this.tmpmodel.memo = this.modelsList[index].memo
       this.tmpmodel.creator = this.name
     },
@@ -578,6 +715,7 @@ export default {
       // 显示新增对话框
       this.ModelsFormVisible = true
       this.tmpdeploymodel.deployunitid = this.depunitList[index].id
+      this.tmpregistercenter.deployunitid = this.depunitList[index].id
       this.searchdeployunitmodel()
     },
 
@@ -588,8 +726,19 @@ export default {
       this.tmpmodel.id = ''
       this.tmpmodel.deployunitid = this.tmpdeploymodel.deployunitid
       this.tmpmodel.modelname = ''
+      this.tmpmodel.version = ''
+      this.tmpmodel.dgroup = ''
       this.tmpmodel.memo = ''
       this.tmpmodel.creator = this.name
+    },
+
+    showAddModelsRegisterDialog(index) {
+      // 显示新增对话框
+      this.exportdialogFormVisible = true
+      this.tmpregistercenter.enviromentname = ''
+      this.tmpregistercenter.assemblename = ''
+      this.tmpregistercenter.envid = ''
+      this.tmpregistercenter.assembleid = ''
     },
     /**
      * 更新服务

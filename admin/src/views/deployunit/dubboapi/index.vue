@@ -53,7 +53,7 @@
             icon="el-icon-plus"
             v-if="hasPermission('api:add')"
             @click.native.prevent="showAdddubboapiDialog"
-          >添加API
+          >新建API
           </el-button>
 <!--          <el-button-->
 <!--            type="primary"-->
@@ -98,7 +98,7 @@
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column :show-overflow-tooltip="true"  label="模块" align="center" prop="modelname" width="80"/>
+      <el-table-column :show-overflow-tooltip="true"  label="Interfaces" align="center" prop="modelname" width="80"/>
       <el-table-column :show-overflow-tooltip="true"   label="版本" align="center" prop="version" width="70"/>
       <el-table-column :show-overflow-tooltip="true"   label="group" align="center" prop="dgroup" width="70"/>
       <el-table-column label="响应类型" align="center" prop="responecontenttype" width="80"/>
@@ -172,25 +172,6 @@
           />
         </el-form-item>
 
-
-        <el-form-item label="版本:" prop="version" required>
-          <el-input style="width: 500px"
-                    type="text"
-                    maxlength="200"
-                    prefix-icon="el-icon-message"
-                    auto-complete="off"
-                    v-model.trim="tmpdubboapi.version"
-          />
-        </el-form-item>
-        <el-form-item label="Group:" prop="dgroup" >
-          <el-input style="width: 500px"
-                    type="text"
-                    maxlength="200"
-                    prefix-icon="el-icon-message"
-                    auto-complete="off"
-                    v-model.trim="tmpdubboapi.dgroup"
-          />
-        </el-form-item>
         <el-form-item label="微服务:" prop="deployunitname" required>
           <el-select v-model="tmpdubboapi.deployunitname" style="width: 500px" filterable clearable placeholder="微服务"
                      @change="deployunitselectChanged($event)">
@@ -210,6 +191,25 @@
             </div>
           </el-select>
         </el-form-item>
+
+        <el-form-item label="版本:" prop="version" required>
+          <el-select v-model="tmpdubboapi.version" filterable clearable placeholder="版本"  style="width: 500px">
+            <el-option label="请选择" value="''" style="display: none"/>
+            <div v-for="(model, index) in modelList" :key="index">
+              <el-option :label="model.version" :value="model.version" required/>
+            </div>
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="分组:" prop="dgroup" required>
+          <el-select v-model="tmpdubboapi.dgroup" filterable clearable placeholder="分组"  style="width: 500px">
+            <el-option label="请选择" value="''" style="display: none"/>
+            <div v-for="(model, index) in modelList" :key="index">
+              <el-option :label="model.dgroup" :value="model.dgroup" required/>
+            </div>
+          </el-select>
+        </el-form-item>
+
 
         <el-form-item label="响应类型:" prop="modelname" required>
           <el-select v-model="tmpdubboapi.responecontenttype" filterable clearable placeholder="响应类型"  style="width: 500px">

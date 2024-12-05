@@ -41,7 +41,7 @@
             icon="el-icon-plus"
             v-if="hasPermission('api:add')"
             @click.native.prevent="showAddapiDialog"
-          >添加API
+          >新建API
           </el-button>
           <el-button
             type="primary"
@@ -197,6 +197,25 @@
             v-model="tmpapi.apiname"
           />
         </el-form-item>
+        <el-form-item label="微服务:" prop="deployunitname" required>
+          <el-select v-model="tmpapi.deployunitname" style="width: 500px" filterable clearable placeholder="微服务"
+                     @change="selectChanged($event)">
+            <el-option label="请选择" value="''" style="display: none"/>
+            <div v-for="(depunitname, index) in deployunitList" :key="index">
+              <el-option :label="depunitname.deployunitname" :value="depunitname.deployunitname" required/>
+            </div>
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="模块:" prop="modelname" >
+          <el-select v-model="tmpapi.modelname" filterable clearable placeholder="模块"  style="width: 500px"
+                     @change="modelselectChanged($event)">
+            <el-option label="请选择" value="''" style="display: none"/>
+            <div v-for="(model, index) in modelList" :key="index">
+              <el-option :label="model.modelname" :value="model.modelname" required/>
+            </div>
+          </el-select>
+        </el-form-item>
         <el-form-item label="请求方法:" prop="visittype" required>
           <el-select v-model="tmpapi.visittype" style="width: 500px" placeholder="请求方法"
                      @change="visitypeselectChanged($event)">
@@ -222,25 +241,7 @@
             v-model.trim="tmpapi.path"
           />
         </el-form-item>
-        <el-form-item label="微服务:" prop="deployunitname" required>
-          <el-select v-model="tmpapi.deployunitname" style="width: 500px" filterable clearable placeholder="微服务"
-                     @change="selectChanged($event)">
-            <el-option label="请选择" value="''" style="display: none"/>
-            <div v-for="(depunitname, index) in deployunitList" :key="index">
-              <el-option :label="depunitname.deployunitname" :value="depunitname.deployunitname" required/>
-            </div>
-          </el-select>
-        </el-form-item>
 
-        <el-form-item label="模块:" prop="modelname" >
-          <el-select v-model="tmpapi.modelname" filterable clearable placeholder="模块"  style="width: 500px"
-                     @change="modelselectChanged($event)">
-            <el-option label="请选择" value="''" style="display: none"/>
-            <div v-for="(model, index) in modelList" :key="index">
-              <el-option :label="model.modelname" :value="model.modelname" required/>
-            </div>
-          </el-select>
-        </el-form-item>
 
         <!--        <el-form-item label="数据提交方式:" prop="requesttype" required >-->
         <!--          <el-select v-model="tmpapi.requesttype" placeholder="数据提交方式" style="width:100%">-->

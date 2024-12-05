@@ -15,7 +15,7 @@ public interface DubboapiMapper extends MyMapper<Dubboapi> {
 
     void updateDic(Dubboapi params);
 
-    void updateApibymodelid(@Param("modelid")long modelid, @Param("modelname")String modelname);
+    void updateApibymodelid(@Param("modelid")long modelid, @Param("modelname")String modelname, @Param("version")String version, @Param("dgroup")String dgroup);
 
 
     List<Dubboapi> listAllbydeploy(long deployunitid, long modelid);

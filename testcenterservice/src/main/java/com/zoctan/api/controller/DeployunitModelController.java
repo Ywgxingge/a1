@@ -1,18 +1,21 @@
 package com.zoctan.api.controller;
 
+import com.alibaba.nacos.api.NacosFactory;
+import com.alibaba.nacos.api.naming.NamingService;
+import com.alibaba.nacos.api.naming.pojo.Instance;
+import com.alibaba.nacos.api.naming.pojo.ListView;
 import com.zoctan.api.core.response.Result;
 import com.zoctan.api.core.response.ResultGenerator;
-import com.zoctan.api.entity.Api;
-import com.zoctan.api.entity.Deployunit;
-import com.zoctan.api.entity.DeployunitModel;
-import com.zoctan.api.entity.Dubboapi;
+import com.zoctan.api.entity.*;
 import com.zoctan.api.service.*;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.apache.zookeeper.ZooKeeper;
 import org.springframework.web.bind.annotation.*;
 import tk.mybatis.mapper.entity.Condition;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +40,9 @@ public class DeployunitModelController {
 
     @Resource
     private ApicasesService apicasesService;
+
+    @Resource
+    private EnviromentAssembleService enviromentAssembleService;
 
 
     @PostMapping
@@ -121,12 +127,12 @@ public class DeployunitModelController {
             Deployunit deployunit = deployunitService.getById(deployunitid);
             String servicetype = deployunit.getServicetype();
             if (servicetype.equals("Http服务")) {
-                apiService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+                apiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
             }
             if (servicetype.equals("Dubbo服务")) {
-                dubboapiService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+                dubboapiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname(),deployunitModel.getVersion(),deployunitModel.getDgroup());
             }
-            apicasesService.updateApibymodelid(deployunitModel.getId(),deployunitModel.getModelname());
+            apicasesService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
             this.deployunitModelService.updateDeploy(deployunitModel);
             return ResultGenerator.genOkResult();
         }
@@ -139,6 +145,88 @@ public class DeployunitModelController {
     public Result search(@RequestBody final Map<String, Object> param) {
         Integer page = Integer.parseInt(param.get("page").toString());
         Integer size = Integer.parseInt(param.get("size").toString());
+        PageHelper.startPage(page, size);
+        final List<DeployunitModel> list = this.deployunitModelService.findDeployModelWithName(param);
+        PageInfo<DeployunitModel> pageInfo = PageInfo.of(list);
+        return ResultGenerator.genOkResult(pageInfo);
+    }
+
+    @PostMapping("/exportfromregister")
+    public Result exportfromregister(@RequestBody final Map<String, Object> param) throws InterruptedException {
+        Integer page = Integer.parseInt(param.get("page").toString());
+        Integer size = Integer.parseInt(param.get("size").toString());
+        Long assembleid = Long.parseLong(param.get("assembleid").toString());
+        Long deployunitid = Long.parseLong(param.get("deployunitid").toString());
+        EnviromentAssemble enviromentAssemble = enviromentAssembleService.getBy("id", assembleid);
+        if (enviromentAssemble == null) {
+            return ResultGenerator.genFailedResult("未找到当前环境的注册中心，请检查在环境组件中是否存在或已被删除！");
+        }
+        String ConStr = enviromentAssemble.getConnectstr();
+        String assembletype = enviromentAssemble.getAssembletype();
+        if (assembletype.equals("nacos") || assembletype.equals("zookeeper")) {
+            if (assembletype.equals("nacos")) {
+                try {
+                    NamingService namingService = NacosFactory.createNamingService(ConStr);
+                    ListView<String> servicelist = namingService.getServicesOfServer(1, Integer.MAX_VALUE);
+                    for (String sn : servicelist.getData()) {
+                        List<Instance> instanceList = namingService.getAllInstances(sn);
+                        for (Instance ins : instanceList) {
+                            String Interface = ins.getMetadata().get("interface");
+                            if (Interface != null) {
+                                String Version = ins.getMetadata().get("version");
+                                String Group = ins.getMetadata().get("group");
+                                if (Group == null) {
+                                    Group = "DEFAULT_GROUP";
+                                }
+                                Condition con = new Condition(DeployunitModel.class);
+                                con.createCriteria().andCondition("deployunitid = " + deployunitid)
+                                        .andCondition("modelname = '" + Interface + "'");
+//                                        .andCondition("version = '" + Version + "'")
+//                                        .andCondition("dgroup = '" + Group + "'");
+                                if (deployunitModelService.ifexist(con) == 0) {
+                                    DeployunitModel deployunitModel = new DeployunitModel();
+                                    deployunitModel.setModelname(Interface);
+                                    deployunitModel.setVersion(Version);
+                                    deployunitModel.setDgroup(Group);
+                                    deployunitModel.setDeployunitid(deployunitid);
+                                    deployunitModel.setCreateTime(new Date());
+                                    deployunitModel.setLastmodifyTime(new Date());
+                                    deployunitModel.setMemo("从注册中心导入");
+                                    deployunitModelService.save(deployunitModel);
+                                }else {
+                                    DeployunitModel deployunitModel=deployunitModelService.listByCondition(con).get(0);
+                                    deployunitModel.setDgroup(Group);
+                                    deployunitModel.setVersion(Version);
+                                    deployunitModel.setLastmodifyTime(new Date());
+                                    deployunitModelService.updateDeploy(deployunitModel);
+                                    dubboapiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname(),deployunitModel.getVersion(),deployunitModel.getDgroup());
+                                    apicasesService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ex) {
+                    return ResultGenerator.genFailedResult("连接nacos异常！：" + ex.getMessage());
+                }
+            }
+            if (assembletype.equals("zookeeper")) {
+                ZooKeeper zooKeeper = null;
+                try {
+                    ConStr = ConStr.replace("zookeeper://", "");
+                    zooKeeper = new ZooKeeper(ConStr, 3000, event -> {
+                    });
+                    List<String> zklist = zooKeeper.getChildren("/", true);
+//                    for (String zk:zklist){
+//                        System.out.println("zookeeper节点："+zk);
+//                    }
+                } catch (Exception ex) {
+                    return ResultGenerator.genFailedResult("连接zookeeper异常！：" + ex.getMessage());
+                } finally {
+                    zooKeeper.close();
+                }
+            }
+        }
+
         PageHelper.startPage(page, size);
         final List<DeployunitModel> list = this.deployunitModelService.findDeployModelWithName(param);
         PageInfo<DeployunitModel> pageInfo = PageInfo.of(list);

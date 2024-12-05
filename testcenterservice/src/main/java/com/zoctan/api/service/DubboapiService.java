@@ -19,7 +19,7 @@ public interface DubboapiService extends Service<Dubboapi> {
 
     void updateDic(Dubboapi params);
 
-    void updateApibymodelid(long modelid,String modelname);
+    void updateApibymodelid(long modelid,String modelname,String version,String dgroup);
 
 
     List<Dubboapi> listAllbydeploy(long deployunitid, long modelid);

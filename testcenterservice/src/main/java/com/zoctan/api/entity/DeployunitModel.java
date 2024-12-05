@@ -26,6 +26,29 @@ public class DeployunitModel {
      * 描述
      */
     private String memo;
+    private String version;
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+
+    public String getDgroup() {
+        return dgroup;
+    }
+
+    public void setDgroup(String dgroup) {
+        this.dgroup = dgroup;
+    }
+
+    private String dgroup;
+
+
+
 
     /**
      * 创建人

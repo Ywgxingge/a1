@@ -41,8 +41,8 @@ public class DubboapiServiceImpl extends AbstractService<Dubboapi> implements Du
     }
 
     @Override
-    public void updateApibymodelid(long modelid, String modelname) {
-        dubboapiMapper.updateApibymodelid(modelid, modelname);
+    public void updateApibymodelid(long modelid, String modelname,String version,String dgroup) {
+        dubboapiMapper.updateApibymodelid(modelid, modelname, version, dgroup);
     }
 
     @Override

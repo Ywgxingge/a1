@@ -41,7 +41,7 @@
   </select>
 
   <update id="updateApibymodelid" >
-    update dubboapi set modelname = #{modelname}
+    update dubboapi set modelname = #{modelname},version = #{version},dgroup = #{dgroup}
     where modelid = #{modelid};
   </update>
 

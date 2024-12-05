@@ -9,6 +9,8 @@
     <result column="deployunitid" jdbcType="BIGINT" property="deployunitid" />
     <result column="modelname" jdbcType="VARCHAR" property="modelname" />
     <result column="memo" jdbcType="VARCHAR" property="memo" />
+    <result column="version" jdbcType="VARCHAR" property="version" />
+    <result column="dgroup" jdbcType="VARCHAR" property="dgroup" />
     <result column="creator" jdbcType="VARCHAR" property="creator" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="lastmodify_time" jdbcType="TIMESTAMP" property="lastmodifyTime" />
@@ -24,7 +26,7 @@
   </select>
 
   <update id="updateDeploy" parameterType="com.zoctan.api.entity.DeployunitModel">
-    update deployunit_model set modelname = #{modelname}, memo = #{memo}, creator = #{creator},
+    update deployunit_model set modelname = #{modelname},dgroup = #{dgroup},version = #{version}, memo = #{memo}, creator = #{creator},
                                 lastmodify_time = DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s')
     where id = #{id};
   </update>

@@ -31,6 +31,14 @@ export function searchenviroment_assemble(enviroment_assembleForm) {
   })
 }
 
+export function getregister(enviroment_assembleForm) {
+  return request({
+    url: '/enviroment_assemble/getregister',
+    method: 'post',
+    data: enviroment_assembleForm
+  })
+}
+
 export function runtest(enviroment_assembleForm) {
   return request({
     url: '/enviroment_assemble/runtest',
