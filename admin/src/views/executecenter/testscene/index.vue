@@ -3776,7 +3776,7 @@ export default {
         this.$router.push({ path: '/deployunitapi/api/list', query: { apiname: e.apiname }})
       }
       if (e.servicetype === 'Dubbo服务') {
-        this.$router.push({ path: '/deployunitapi/dubboapi/list', query: { apiname: e.apiname }})
+        this.$router.push({ path: '/deployunitapi/      multipleSelection: [],\n/list', query: { apiname: e.apiname }})
       }
     },
     showCase(e) {

@@ -21,6 +21,8 @@
     FROM deployunit_model
     <where>
       <if test="deployunitid != null  and deployunitid != ''"> deployunitid =#{deployunitid}</if>
+      <if test="modelname != null  and modelname != ''">and modelname =#{modelname}</if>
+
     </where>
     order by lastmodify_time  DESC
   </select>

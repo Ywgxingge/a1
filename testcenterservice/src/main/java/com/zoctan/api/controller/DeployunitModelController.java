@@ -10,14 +10,16 @@ import com.zoctan.api.entity.*;
 import com.zoctan.api.service.*;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.I0Itec.zkclient.ZkClient;
 import org.apache.zookeeper.ZooKeeper;
 import org.springframework.web.bind.annotation.*;
 import tk.mybatis.mapper.entity.Condition;
 
 import javax.annotation.Resource;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 /**
  * @author SeasonFan
@@ -43,6 +45,9 @@ public class DeployunitModelController {
 
     @Resource
     private EnviromentAssembleService enviromentAssembleService;
+
+    @Resource
+    private DubbomodelmethodsService dubbomodelmethodsService;
 
 
     @PostMapping
@@ -171,6 +176,28 @@ public class DeployunitModelController {
                     for (String sn : servicelist.getData()) {
                         List<Instance> instanceList = namingService.getAllInstances(sn);
                         for (Instance ins : instanceList) {
+//                            String address = instance.getIp() + ":" + instance.getPort();
+//                            Map<String, String> metadata = instance.getMetadata();
+//
+//                            // 构建 URL 对象
+//                            URL url = URL.valueOf("dubbo://" + address + "/" + SERVICE_NAME)
+//                                    .addParameters(metadata)
+//                                    .addParameter("application", "dubbo-consumer")
+//                                    .addParameter("side", "consumer")
+//                                    .addParameter("timestamp", String.valueOf(System.currentTimeMillis()));
+//
+//                            // 打印 Provider 信息
+//                            System.out.println("Provider Address: " + address);
+//                            System.out.println("Metadata: " + metadata);
+//                            System.out.println("URL: " + url.toFullString());
+//
+//                            // 获取方法信息
+//                            List<String> methods = url.getParameter("methods", "").isEmpty() ? List.of() : List.of(url.getParameter("methods").split(","));
+//                            for (String method : methods) {
+//                                System.out.println("Method: " + method);
+//
+                            String Methods = ins.getMetadata().get("methods");
+                            List<String> methods = Arrays.asList(Methods.split(","));
                             String Interface = ins.getMetadata().get("interface");
                             if (Interface != null) {
                                 String Version = ins.getMetadata().get("version");
@@ -193,6 +220,15 @@ public class DeployunitModelController {
                                     deployunitModel.setLastmodifyTime(new Date());
                                     deployunitModel.setMemo("从注册中心导入");
                                     deployunitModelService.save(deployunitModel);
+                                    for (String method:methods) {
+                                        Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
+                                        dubbomodelmethods.setMethodname(method);
+                                        dubbomodelmethods.setModelid(null);
+                                        dubbomodelmethods.setModelid(deployunitModel.getId());
+                                        dubbomodelmethods.setCreateTime(new Date());
+                                        dubbomodelmethods.setLastmodifyTime(new Date());
+                                        dubbomodelmethodsService.save(dubbomodelmethods);
+                                    }
                                 }else {
                                     DeployunitModel deployunitModel=deployunitModelService.listByCondition(con).get(0);
                                     deployunitModel.setDgroup(Group);
@@ -201,6 +237,17 @@ public class DeployunitModelController {
                                     deployunitModelService.updateDeploy(deployunitModel);
                                     dubboapiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname(),deployunitModel.getVersion(),deployunitModel.getDgroup());
                                     apicasesService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
+                                    long deploymodelid=deployunitModel.getId();
+                                    dubbomodelmethodsService.deletemethods(deploymodelid);
+                                    for (String method:methods) {
+                                        Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
+                                        dubbomodelmethods.setMethodname(method);
+                                        dubbomodelmethods.setModelid(null);
+                                        dubbomodelmethods.setModelid(deployunitModel.getId());
+                                        dubbomodelmethods.setCreateTime(new Date());
+                                        dubbomodelmethods.setLastmodifyTime(new Date());
+                                        dubbomodelmethodsService.save(dubbomodelmethods);
+                                    }
                                 }
                             }
                         }
@@ -210,19 +257,91 @@ public class DeployunitModelController {
                 }
             }
             if (assembletype.equals("zookeeper")) {
-                ZooKeeper zooKeeper = null;
+                ZkClient zkClient = null;
                 try {
                     ConStr = ConStr.replace("zookeeper://", "");
-                    zooKeeper = new ZooKeeper(ConStr, 3000, event -> {
-                    });
-                    List<String> zklist = zooKeeper.getChildren("/", true);
-//                    for (String zk:zklist){
-//                        System.out.println("zookeeper节点："+zk);
-//                    }
+                    String DUBBO_SERVICE_PATH = "/dubbo";
+                    zkClient = new ZkClient(ConStr, 5000);
+                    // 检查 Dubbo 服务路径是否存在
+                    if (zkClient.exists(DUBBO_SERVICE_PATH)) {
+                        // 获取所有服务接口
+                        List<String> serviceInterfaces = zkClient.getChildren(DUBBO_SERVICE_PATH);
+                        for (String serviceInterface : serviceInterfaces) {
+                            // 获取每个服务接口下的所有提供者
+                            String servicePath = DUBBO_SERVICE_PATH + "/" + serviceInterface + "/providers";
+                            if (zkClient.exists(servicePath)) {
+                                List<String> providers = zkClient.getChildren(servicePath);
+                                for (String provider : providers) {
+                                    String decodedUrl = URLDecoder.decode(provider, StandardCharsets.UTF_8.toString());
+                                    // 解析 URL
+                                    URL url = new URL(decodedUrl.replace("dubbo","http"));
+                                    String query = url.getQuery();
+                                    // 解析查询参数
+                                    Map<String, String> parameters = parseQuery(query);
+                                    String Version = parameters.get("version");
+                                    String Group = parameters.get("group");
+                                    // 获取方法名
+                                    List<String> methods = new ArrayList<>();
+                                    String methodsParam = parameters.get("methods");
+                                    if (methodsParam != null && !methodsParam.isEmpty()) {
+                                        methods = Arrays.asList(methodsParam.split(","));
+                                    }
+                                    Condition con = new Condition(DeployunitModel.class);
+                                    con.createCriteria().andCondition("deployunitid = " + deployunitid)
+                                            .andCondition("modelname = '" + serviceInterface + "'");
+                                    if (deployunitModelService.ifexist(con) == 0) {
+                                        DeployunitModel deployunitModel = new DeployunitModel();
+                                        deployunitModel.setModelname(serviceInterface);
+                                        deployunitModel.setVersion(Version);
+                                        deployunitModel.setDgroup(Group);
+                                        deployunitModel.setDeployunitid(deployunitid);
+                                        deployunitModel.setCreateTime(new Date());
+                                        deployunitModel.setLastmodifyTime(new Date());
+                                        deployunitModel.setMemo("从注册中心导入");
+                                        deployunitModelService.save(deployunitModel);
+                                        for (String method:methods) {
+                                            Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
+                                            dubbomodelmethods.setMethodname(method);
+                                            dubbomodelmethods.setModelid(null);
+                                            dubbomodelmethods.setModelid(deployunitModel.getId());
+                                            dubbomodelmethods.setCreateTime(new Date());
+                                            dubbomodelmethods.setLastmodifyTime(new Date());
+                                            dubbomodelmethodsService.save(dubbomodelmethods);
+                                        }
+                                    }else {
+                                        DeployunitModel deployunitModel=deployunitModelService.listByCondition(con).get(0);
+                                        deployunitModel.setDgroup(Group);
+                                        deployunitModel.setVersion(Version);
+                                        deployunitModel.setLastmodifyTime(new Date());
+                                        deployunitModelService.updateDeploy(deployunitModel);
+                                        dubboapiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname(),deployunitModel.getVersion(),deployunitModel.getDgroup());
+                                        apicasesService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
+                                        long deploymodelid=deployunitModel.getId();
+                                        dubbomodelmethodsService.deletemethods(deploymodelid);
+                                        for (String method:methods) {
+                                            Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
+                                            dubbomodelmethods.setMethodname(method);
+                                            dubbomodelmethods.setModelid(null);
+                                            dubbomodelmethods.setModelid(deployunitModel.getId());
+                                            dubbomodelmethods.setCreateTime(new Date());
+                                            dubbomodelmethods.setLastmodifyTime(new Date());
+                                            dubbomodelmethodsService.save(dubbomodelmethods);
+                                        }
+                                    }
+                                }
+                            } else {
+                                System.out.println("No providers found for service: " + serviceInterface);
+                            }
+                        }
+                    } else {
+                        System.out.println("No Dubbo services found in ZooKeeper");
+                    }
                 } catch (Exception ex) {
                     return ResultGenerator.genFailedResult("连接zookeeper异常！：" + ex.getMessage());
                 } finally {
-                    zooKeeper.close();
+//                    zooKeeper.close();
+                    // 关闭 ZooKeeper 客户端
+                    zkClient.close();
                 }
             }
         }
@@ -231,5 +350,25 @@ public class DeployunitModelController {
         final List<DeployunitModel> list = this.deployunitModelService.findDeployModelWithName(param);
         PageInfo<DeployunitModel> pageInfo = PageInfo.of(list);
         return ResultGenerator.genOkResult(pageInfo);
+    }
+
+    private  Map<String, String> parseQuery(String query) {
+        Map<String, String> parameters = new HashMap<>();
+        if (query != null && !query.isEmpty()) {
+            String[] pairs = query.split("&");
+            for (String pair : pairs) {
+                String[] keyValue = pair.split("=");
+                if (keyValue.length == 2) {
+                    parameters.put(keyValue[0], keyValue[1]);
+                }
+            }
+        }
+        return parameters;
+    }
+
+
+    private void ExportData(String Interface,String Version,String Group)
+    {
+
     }
 }

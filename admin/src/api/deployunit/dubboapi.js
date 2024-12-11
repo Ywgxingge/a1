@@ -32,6 +32,14 @@ export function copyapi(apiForm) {
   })
 }
 
+export function exportapi(apiForm) {
+  return request({
+    url: '/dubboapi/exportapi',
+    method: 'post',
+    data: apiForm
+  })
+}
+
 export function removebatchdubboapi(executeplanForm) {
   return request({
     url: '/dubboapi/removebatchapi',

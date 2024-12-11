@@ -53,7 +53,7 @@
 
       <el-table-column :show-overflow-tooltip="true"  label="服务名" align="center" prop="deployunitname" width="150"/>
       <el-table-column label="协议" align="center" prop="protocal" width="80"/>
-      <el-table-column  :show-overflow-tooltip="true"  label="访问端口" align="center" prop="port" width="80"/>
+<!--      <el-table-column  :show-overflow-tooltip="true"  label="访问端口" align="center" prop="port" width="80"/>-->
       <el-table-column label="API数" align="center" prop="apicounts" sortable width="80"/>
       <el-table-column label="维护人" align="center" prop="creator" width="80"/>
       <el-table-column :show-overflow-tooltip="true"  label="描述" align="center" prop="memo" width="70"/>
@@ -129,26 +129,26 @@
             <el-option label="webservice" value="webservice"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="端口" prop="port" required>
-          <el-input style="width: 500px"
-                    oninput="if(value > 65535) value = 65535; if(value < 0 || value == '' || value == null) value = 1;"
-                    type="number"
-                    maxlength="5"
-                    prefix-icon="el-icon-message"
-                    auto-complete="off"
-                    v-model="tmpdepunit.port"
-          />
-        </el-form-item>
+<!--        <el-form-item label="端口" prop="port" required>-->
+<!--          <el-input style="width: 500px"-->
+<!--                    oninput="if(value > 65535) value = 65535; if(value < 0 || value == '' || value == null) value = 1;"-->
+<!--                    type="number"-->
+<!--                    maxlength="5"-->
+<!--                    prefix-icon="el-icon-message"-->
+<!--                    auto-complete="off"-->
+<!--                    v-model="tmpdepunit.port"-->
+<!--          />-->
+<!--        </el-form-item>-->
 
-        <el-form-item label="基础路径" prop="baseurl" >
-          <el-input style="width: 500px"
-                    type="text"
-                    maxlength="40"
-                    prefix-icon="el-icon-message"
-                    auto-complete="off"
-                    v-model="tmpdepunit.baseurl"
-          />
-        </el-form-item>
+<!--        <el-form-item label="基础路径" prop="baseurl" >-->
+<!--          <el-input style="width: 500px"-->
+<!--                    type="text"-->
+<!--                    maxlength="40"-->
+<!--                    prefix-icon="el-icon-message"-->
+<!--                    auto-complete="off"-->
+<!--                    v-model="tmpdepunit.baseurl"-->
+<!--          />-->
+<!--        </el-form-item>-->
         <el-form-item label="备注" prop="memo">
           <el-input style="width: 500px"
                     type="text"

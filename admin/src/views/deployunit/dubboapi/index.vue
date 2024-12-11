@@ -55,6 +55,13 @@
             @click.native.prevent="showAdddubboapiDialog"
           >新建API
           </el-button>
+           <el-button
+             type="primary"
+             size="mini"
+             v-if="hasPermission('api:add')"
+             @click.native.prevent="showExportdubboapiDialog"
+           >注册中心导入API
+          </el-button>
 <!--          <el-button-->
 <!--            type="primary"-->
 <!--            size="mini"-->
@@ -321,6 +328,101 @@
       </div>
     </el-dialog>
 
+    <el-dialog title="注册中心导入" width="800px" :visible.sync="ModelsFormVisible">
+      <div class="filter-container">
+        <el-form :inline="true">
+          <el-form-item  label="微服务名:">
+            <el-select v-model="searchmodel.deployunitname"  filterable  placeholder="微服务"
+                       @change="deployunitselectChanged($event)">
+              <div v-for="(depunitname, index) in deployunitList" :key="index">
+                <el-option :label="depunitname.deployunitname" :value="depunitname.deployunitname" required/>
+              </div>
+            </el-select>
+          </el-form-item>
+          <el-form-item  label="Interfaces:">
+            <el-select v-model="searchmodel.modelname" filterable  placeholder="Interfaces" @change="modelselectChanged($event)">
+              <div v-for="(model, index) in modelList" :key="index">
+                <el-option :label="model.modelname" :value="model.modelname" required/>
+              </div>
+            </el-select>
+          </el-form-item>
+
+          <el-form-item>
+            <el-button type="primary" @click="searchModelBy" :loading="btnLoading">查询</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <el-table
+        :data="exportmodelsList"
+        @selection-change="handleSelectionChange"
+        element-loading-text="loading"
+        border
+        fit
+        highlight-current-row
+      >
+        <el-table-column
+          type="selection"
+          width="40">
+        </el-table-column>
+        <el-table-column label="编号" align="center" width="45">
+          <template slot-scope="scope">
+            <span v-text="modelgetIndex(scope.$index)"></span>
+          </template>
+        </el-table-column>
+        <el-table-column :show-overflow-tooltip="true"  label="Interfaces名" align="center" prop="modelname" width="300"/>
+        <el-table-column :show-overflow-tooltip="true"  label="版本" align="center" prop="version" width="100"/>
+        <el-table-column :show-overflow-tooltip="true"  label="分组" align="center" prop="dgroup" width="100"/>
+
+        <el-table-column label="管理" align="center" width="180"
+                         v-if="hasPermission('dubboapi:update')  || hasPermission('dubboapi:delete')">
+          <template slot-scope="scope">
+            <el-button
+              type="primary"
+              size="mini"
+              @click.native.prevent="showMethodsDialog(scope.$index)"
+            >Methods
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-pagination
+        @size-change="modelhandleSizeChange"
+        @current-change="modelhandleCurrentChange"
+        :current-page="searchmodel.page"
+        :page-size="searchmodel.size"
+        :total="searchmodeltotal"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+      ></el-pagination>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click.native.prevent="ModelsFormVisible = false">取消</el-button>
+        <el-button
+          type="success"
+          @click.native.prevent="exportapi"
+        >添加</el-button>
+      </div>
+    </el-dialog>
+
+    <el-dialog title="Methods" width="800px" :visible.sync="MethodsFormVisible">
+      <el-table
+        :data="methodsList"
+        element-loading-text="loading"
+        border
+        fit
+        highlight-current-row
+      >
+        <el-table-column :show-overflow-tooltip="true"  label="Methods" align="center" prop="methodname" width="350"/>
+        <el-table-column :show-overflow-tooltip="true"  label="创建时间" align="center" prop="createTime" width="220">
+          <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+        </el-table-column>
+        <el-table-column :show-overflow-tooltip="true"  label="最后修改时间" align="center" prop="lastmodifyTime" width="220">
+          <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
+
   </div>
 </template>
 <script>
@@ -328,7 +430,8 @@ import {
   search,
   adddubboapi,
   updatedubboapi,
-  removedubboapi
+  removedubboapi,
+  exportapi
 } from '@/api/deployunit/dubboapi'
 import { getdepunitLists as getdepunitLists } from '@/api/deployunit/depunit'
 import { searchdeployunitmodel } from '@/api/deployunit/depunitmodel'
@@ -338,6 +441,7 @@ import { mapGetters } from 'vuex'
 import { getdatabydiccodeList as getdatabydiccodeList } from '@/api/system/dictionary'
 import uservariables from '@/components/testvariables'
 import { addapiallparams, removeapiparams, searchbyid } from '@/api/deployunit/dubboapiparams'
+import { search as searchmethods } from '@/api/deployunit/dubbomodelmethods'
 
 export default {
   name: 'dubboapi',
@@ -354,14 +458,21 @@ export default {
   },
   data() {
     return {
+      ModelsFormVisible: false,
       tmpapiname: '',
+      tmpsearchmodelmodelname: '',
+      tmpsearchmodeldeployunitname: '',
       tmpdeployunitname: '',
       tmpmodelname: '',
       tmpversion: null,
       tmpdgroup: null,
       id: null,
       itemKey: null,
+      methodsList: [],
+      InterfaceExportList: [],
+      multipleSelection: [],
       ParamstypeList: [],
+      exportmodelsList: [],
       accountList: [],
       tmpdubboapiname: null,
       tmpip: null,
@@ -371,8 +482,10 @@ export default {
       dubboapiList: [], // 秘钥列表
       listLoading: false, // 数据加载等待动画
       total: 0, // 数据总数
+      searchmodeltotal: 0,
       dialogStatus: 'add',
       dialogFormVisible: false,
+      MethodsFormVisible: false,
       NewParamsdialogFormVisible: false,
       textMap: {
         updateRole: '修改API',
@@ -426,6 +539,16 @@ export default {
         size: 30, // 每页数量
         diccode: 'DubboParamsType' // 获取字典表入参
       },
+      searchmodel: {
+        page: 1,
+        size: 20,
+        deployunitname: null,
+        modelname: null,
+        deployunitid: null
+      },
+      searchmethods: {
+        modelid: null
+      },
       search: {
         page: 1,
         size: 10,
@@ -468,6 +591,14 @@ export default {
   methods: {
     unix2CurrentTime,
 
+    handleSelectionChange(rows) {
+      this.multipleSelection = rows
+    },
+
+    modelgetIndex(index) {
+      return (this.searchmodel.page - 1) * this.searchmodel.size + index + 1
+    },
+
     creatorselectChanged(e) {
       if (e === '全部') {
         this.search.mid = null
@@ -492,7 +623,7 @@ export default {
       console.log('this.Headertabledatas is.....................')
       console.log(this.Headertabledatas)
       addapiallparams(this.Headertabledatas).then(() => {
-        this.$message.success('添加Header成功')
+        this.$message.success('添加参数成功')
       }).catch(res => {
         this.$message.error('添加Header失败')
       })
@@ -615,7 +746,9 @@ export default {
         if (this.deployunitList[i].deployunitname === e) {
           this.tmpmodelquery.deployunitid = this.deployunitList[i].id
           this.tmpdubboapi.deployunitid = this.deployunitList[i].id
+          this.searchmodel.deployunitid = this.deployunitList[i].id
         }
+        this.searchmodel.modelname = null
         console.log(this.deployunitList[i].id)
         this.searchdeployunitmodel()
       }
@@ -628,6 +761,14 @@ export default {
         this.modelList = response.data.list
       }).catch(res => {
         this.$message.error('加载服务模块列表失败')
+      })
+    },
+
+    searchmethod() {
+      searchmethods(this.searchmethods).then(response => {
+        this.methodsList = response.data
+      }).catch(res => {
+        this.$message.error('加载服务列表失败')
       })
     },
 
@@ -678,6 +819,28 @@ export default {
       this.tmpdgroup = this.search.dgroup
     },
 
+    searchModelBy() {
+      this.searchmodel.page = 1
+      searchdeployunitmodel(this.searchmodel).then(response => {
+        this.exportmodelsList = response.data.list
+        this.searchmodeltotal = response.data.total
+      }).catch(res => {
+        this.$message.error('搜索失败')
+      })
+      this.tmpsearchmodelmodelname = this.searchmodel.modelname
+      this.tmpsearchmodeldeployunitname = this.searchmodel.deployunitname
+    },
+
+    getsearchmodelList() {
+      this.searchmodel.modelname = this.tmpsearchmodelmodelname
+      this.searchmodel.deployunitname = this.tmpsearchmodeldeployunitname
+      searchdeployunitmodel(this.searchmodel).then(response => {
+        this.exportmodelsList = response.data.list
+        this.searchmodeltotal = response.data.total
+      }).catch(res => {
+        this.$message.error('加载秘钥列表失败')
+      })
+    },
     /**
      * 改变每页数量
      * @param size 页大小
@@ -687,6 +850,12 @@ export default {
       this.search.size = size
       this.getdubboapiList()
     },
+
+    modelhandleSizeChange(size) {
+      this.searchmodel.page = 1
+      this.searchmodel.size = size
+      this.getsearchmodelList()
+    },
     /**
      * 改变页码
      * @param page 页号
@@ -694,6 +863,11 @@ export default {
     handleCurrentChange(page) {
       this.search.page = page
       this.getdubboapiList()
+    },
+
+    modelhandleCurrentChange(page) {
+      this.searchmodel.page = page
+      this.getsearchmodelList()
     },
     /**
      * 表格序号
@@ -729,6 +903,44 @@ export default {
       this.tmpdubboapi.projectid = window.localStorage.getItem('pid')
     },
 
+    showExportdubboapiDialog() {
+      // 显示新增对话框
+      this.ModelsFormVisible = true
+      this.searchmodel.modelname = null
+      this.searchmodel.deployunitid = null
+      this.searchmodel.deployunitname = null
+      this.exportmodelsList = null
+      this.multipleSelection = []
+    },
+
+    exportapi() {
+      this.InterfaceExportList = []
+      if (this.multipleSelection.length === 0) {
+        this.$message.error('请选择导入的Interface，或请确认已经在微服务-Iterface中已经完成导入')
+      } else {
+        for (let i = 0; i < this.multipleSelection.length; i++) {
+          this.InterfaceExportList.push({
+            'id': this.multipleSelection[i].id,
+            'deployunitid': this.multipleSelection[i].deployunitid,
+            'dgroup': this.multipleSelection[i].dgroup,
+            'version': this.multipleSelection[i].version,
+            'modelname': this.multipleSelection[i].modelname,
+            'creator': this.name,
+            'mnickname': this.nickname,
+            'creatorid': this.accountId,
+            'mid': this.accountId,
+            'projectid': window.localStorage.getItem('pid')
+          })
+        }
+        exportapi(this.InterfaceExportList).then(() => {
+          this.ModelsFormVisible = false
+          this.$message.success('导入中。。。。。。。。。。。。请稍后刷新页面查看')
+        }).catch(res => {
+          this.$message.error('导入失败')
+        })
+      }
+    },
+
     ShowNewParamsDialog(index) {
       // 显示新增对话框
       this.activeName = 'zero'
@@ -739,6 +951,13 @@ export default {
       this.tmpapi.apiname = this.dubboapiList[index].apiname
       this.searchbyid()
       console.log(this.tmpapi)
+    },
+
+    showMethodsDialog(index) {
+      // 显示新增对话框
+      this.MethodsFormVisible = true
+      this.searchmethods.modelid = this.exportmodelsList[index].id
+      this.searchmethod()
     },
 
     searchbyid() {
