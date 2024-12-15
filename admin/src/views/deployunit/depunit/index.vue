@@ -351,6 +351,8 @@ export default {
         deployunitid: '',
         modelname: '',
         memo: '',
+        servicetype: 'Http服务',
+        projectid: '',
         creator: ''
       },
       search: {
@@ -379,8 +381,7 @@ export default {
     // this.$route.query.apicasedepunitname = ''
     this.search.accountId = this.accountId
     this.search.projectid = window.localStorage.getItem('pid')
-    // this.getdepunitList()
-    console.log(window.localStorage.getItem('pid'))
+    this.tmpmodel.projectid = window.localStorage.getItem('pid')
   },
 
   activated() {

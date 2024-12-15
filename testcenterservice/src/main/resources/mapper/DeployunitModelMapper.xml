@@ -11,6 +11,8 @@
     <result column="memo" jdbcType="VARCHAR" property="memo" />
     <result column="version" jdbcType="VARCHAR" property="version" />
     <result column="dgroup" jdbcType="VARCHAR" property="dgroup" />
+    <result column="projectid" jdbcType="BIGINT" property="projectid" />
+    <result column="servicetype" jdbcType="VARCHAR" property="servicetype" />
     <result column="creator" jdbcType="VARCHAR" property="creator" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="lastmodify_time" jdbcType="TIMESTAMP" property="lastmodifyTime" />
@@ -22,7 +24,8 @@
     <where>
       <if test="deployunitid != null  and deployunitid != ''"> deployunitid =#{deployunitid}</if>
       <if test="modelname != null  and modelname != ''">and modelname =#{modelname}</if>
-
+      <if test="servicetype != null  and servicetype != ''">and servicetype =#{servicetype}</if>
+      <if test="projectid != null  and projectid != ''">and projectid =#{projectid}</if>
     </where>
     order by lastmodify_time  DESC
   </select>

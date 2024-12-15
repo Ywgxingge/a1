@@ -552,7 +552,8 @@ export default {
       searchinterface: {
         page: 1,
         size: 10,
-        interfacename: ''
+        interfacename: '',
+        projectid: ''
       },
       tmpmodel: {
         id: '',
@@ -590,6 +591,7 @@ export default {
     this.search.accountId = this.accountId
     this.search.projectid = window.localStorage.getItem('pid')
     this.tmpregistercenter.projectid = window.localStorage.getItem('pid')
+    this.searchinterface.projectid = window.localStorage.getItem('pid')
     // this.getdepunitList()
     console.log(window.localStorage.getItem('pid'))
   },
@@ -620,6 +622,8 @@ export default {
             'version': this.multipleSelection[i].version,
             'dgroup': this.multipleSelection[i].dgroup,
             'id': this.multipleSelection[i].id,
+            'projectid': window.localStorage.getItem('pid'),
+            'servicetype': 'Dubbo服务',
             'deployunitid': this.tmpdeploymodel.deployunitid
           })
         }
@@ -932,6 +936,7 @@ export default {
     showChoseInteraceRegisterDialog(index) {
       // 显示新增对话框
       this.ChoseInterfaceFormVisible = true
+      this.interfacenameList = null
     },
     /**
      * 更新服务

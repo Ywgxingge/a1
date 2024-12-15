@@ -4,7 +4,7 @@
       <el-form :inline="true" style="width: 1300px" >
          <span v-if="hasPermission('api:search')">
 
-          <el-form-item  label="微服务名:">
+          <el-form-item  label="微服务名:" required>
               <el-select v-model="search.deployunitname"  filterable clearable placeholder="微服务"
             @change="deployunitselectChanged($event)">
             <div v-for="(depunitname, index) in deployunitList" :key="index">
@@ -544,7 +544,9 @@ export default {
         size: 20,
         deployunitname: null,
         modelname: null,
-        deployunitid: null
+        servicetype: 'Dubbo服务',
+        deployunitid: null,
+        projectid: ''
       },
       searchmethods: {
         modelid: null
@@ -570,6 +572,7 @@ export default {
   created() {
     this.getaccountLists()
     this.search.projectid = window.localStorage.getItem('pid')
+    this.searchmodel.projectid = window.localStorage.getItem('pid')
     this.getdubboapiList()
     this.getdepunitLists()
     this.getparamstypeList()

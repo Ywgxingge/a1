@@ -3,13 +3,7 @@ package com.zoctan.api.dto;
 import com.zoctan.api.entity.DeployunitModel;
 
 public class DeployunitModelDto extends DeployunitModel {
-    public long getProjectid() {
-        return projectid;
-    }
 
-    public void setProjectid(long projectid) {
-        this.projectid = projectid;
-    }
 
     public long getMid() {
         return mid;
@@ -45,7 +39,6 @@ public class DeployunitModelDto extends DeployunitModel {
         this.creator = creator;
     }
 
-    private long  projectid;
     private long  mid;
     private long  creatorid;
     private String  mnickname;

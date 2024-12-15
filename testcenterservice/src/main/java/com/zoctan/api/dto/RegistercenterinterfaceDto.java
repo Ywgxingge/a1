@@ -23,4 +23,15 @@ public class RegistercenterinterfaceDto extends Registercenterinterface {
 
     private  String creator;
 
+    public String getServicetype() {
+        return servicetype;
+    }
+
+    public void setServicetype(String servicetype) {
+        this.servicetype = servicetype;
+    }
+
+    private  String servicetype;
+
+
 }

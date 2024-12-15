@@ -113,6 +113,7 @@ public class RegistercenterinterfaceController {
         Integer page = Integer.parseInt(param.get("page").toString());
         Integer size = Integer.parseInt(param.get("size").toString());
         Long assembleid = Long.parseLong(param.get("assembleid").toString());
+        Long projectid = Long.parseLong(param.get("projectid").toString());
         EnviromentAssemble enviromentAssemble = enviromentAssembleService.getBy("id", assembleid);
         if (enviromentAssemble == null) {
             return ResultGenerator.genFailedResult("未找到当前环境的注册中心，请检查在环境组件中是否存在或已被删除！");
@@ -145,6 +146,7 @@ public class RegistercenterinterfaceController {
                                     registercenterinterface.setInterfacename(Interface);
                                     registercenterinterface.setVersion(Version);
                                     registercenterinterface.setDgroup(Group);
+                                    registercenterinterface.setProjectid(projectid);
                                     registercenterinterface.setCreateTime(new Date());
                                     registercenterinterface.setLastmodifyTime(new Date());
                                     registercenterinterfaceService.save(registercenterinterface);

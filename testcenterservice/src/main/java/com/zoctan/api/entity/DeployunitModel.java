@@ -12,6 +12,18 @@ public class DeployunitModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    public Long getProjectid() {
+        return projectid;
+    }
+
+    public void setProjectid(Long projectid) {
+        this.projectid = projectid;
+    }
+
+    private Long projectid;
+
+
+
     /**
      * 微服务id
      */
@@ -21,6 +33,18 @@ public class DeployunitModel {
      * 模块
      */
     private String modelname;
+
+    public String getServicetype() {
+        return servicetype;
+    }
+
+    public void setServicetype(String servicetype) {
+        this.servicetype = servicetype;
+    }
+
+    private String servicetype;
+
+
 
     /**
      * 描述

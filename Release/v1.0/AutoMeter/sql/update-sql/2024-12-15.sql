@@ -18,4 +18,7 @@ CREATE TABLE `registercenterMethods` (
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `lastmodify_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '上一次修改时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='registercenterMethods表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='registercenterMethods表';
+
+ALTER TABLE deployunit_model add COLUMN `projectid` bigint(20) unsigned DEFAULT '1' COMMENT '项目id' ;
+ ALTER TABLE deployunit_model add COLUMN `servicetype` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT 'Http服务' COMMENT '服务类型';

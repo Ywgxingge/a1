@@ -62,6 +62,7 @@ public class DeployunitModelController {
 
         Condition con = new Condition(DeployunitModel.class);
         con.createCriteria().andCondition("deployunitid = " + deployunitModel.getDeployunitid())
+                .andCondition("projectid = " + deployunitModel.getProjectid())
                 .andCondition("modelname = '" + deployunitModel.getModelname().replace("'", "''") + "'");
         if (deployunitModelService.ifexist(con) > 0) {
             return ResultGenerator.genFailedResult("此微服务模块已经存在");
@@ -380,11 +381,14 @@ public class DeployunitModelController {
         for (RegistercenterinterfaceDto registercenterinterfaceDto:testsceneTestcaseList) {
             long deployunitid=registercenterinterfaceDto.getDeployunitid();
             long interfaceid=registercenterinterfaceDto.getId();
+            long projectid=registercenterinterfaceDto.getProjectid();
+            String servicetype=registercenterinterfaceDto.getServicetype();
             String Version=registercenterinterfaceDto.getVersion();
             String Group=registercenterinterfaceDto.getDgroup();
             String Interface=registercenterinterfaceDto.getInterfacename();
             Condition con = new Condition(DeployunitModel.class);
             con.createCriteria().andCondition("deployunitid = " + deployunitid)
+                    .andCondition("projectid = " + projectid)
                     .andCondition("modelname = '" + Interface + "'")
                     .andCondition("version = '" + Version + "'")
                     .andCondition("dgroup = '" + Group + "'");
@@ -394,6 +398,8 @@ public class DeployunitModelController {
                 deployunitModel.setVersion(Version);
                 deployunitModel.setDgroup(Group);
                 deployunitModel.setDeployunitid(deployunitid);
+                deployunitModel.setProjectid(projectid);
+                deployunitModel.setServicetype(servicetype);
                 deployunitModel.setCreateTime(new Date());
                 deployunitModel.setLastmodifyTime(new Date());
                 deployunitModel.setMemo("从注册中心导入");
