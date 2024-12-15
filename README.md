@@ -83,9 +83,6 @@
 
 [开始第一个测试用例](https://gitee.com/season-fan/autometer-api/wikis/AutoMeter%E6%96%87%E6%A1%A3/%E5%AE%9E%E8%B7%B5%E5%9C%BA%E6%99%AF/%E5%BC%80%E5%A7%8B%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%8E%A5%E5%8F%A3%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B)
 
-## 个人版 (全量代码免费开源)
-[个人版](https://gitee.com/autometer-personal/auto-meter-personal)
-
 ## 在线体验
 [在线体验](http://101.43.118.152/#/login) 
 账号密码: test  test123

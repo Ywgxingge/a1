@@ -39,6 +39,14 @@ export function exportfromregister(deployunitForm) {
   })
 }
 
+export function addinterfacemethods(deployunitForm) {
+  return request({
+    url: '/deployunit/model/addinterfacemethods',
+    method: 'post',
+    data: deployunitForm
+  })
+}
+
 export function adddeployunitmodel(deployunitForm) {
   return request({
     url: '/deployunit/model',

@@ -2,22 +2,6 @@
   <div class="app-container">
     <div class="filter-container">
       <el-form :inline="true" style="width: 900px">
-        <el-form-item>
-          <el-button
-            type="success"
-            size="mini"
-            icon="el-icon-refresh"
-            v-if="hasPermission('depunit:list')"
-            @click.native.prevent="getdepunitList"
-          >刷新</el-button>
-          <el-button
-            type="primary"
-            size="mini"
-            icon="el-icon-plus"
-            v-if="hasPermission('depunit:add')"
-            @click.native.prevent="showAdddepunitDialog"
-          >添加服务</el-button>
-        </el-form-item>
 
         <span v-if="hasPermission('depunit:search')">
           <el-form-item label="服务名:">
@@ -34,6 +18,28 @@
             <el-button type="primary" @click="searchBy" :loading="btnLoading">查询</el-button>
           </el-form-item>
         </span>
+        <el-form-item>
+          <el-button
+            type="success"
+            size="mini"
+            icon="el-icon-refresh"
+            v-if="hasPermission('depunit:list')"
+            @click.native.prevent="getdepunitList"
+          >刷新</el-button>
+          <el-button
+            type="primary"
+            size="mini"
+            icon="el-icon-plus"
+            v-if="hasPermission('depunit:add')"
+            @click.native.prevent="showAdddepunitDialog"
+          >添加服务</el-button>
+          <el-button
+            type="primary"
+            size="mini"
+            v-if="hasPermission('depunit:add')"
+            @click.native.prevent="showInterfaceDialog"
+          >注册中心导入</el-button>
+        </el-form-item>
       </el-form>
     </div>
     <el-table
@@ -196,9 +202,8 @@
             <el-button
               type="primary"
               size="mini"
-              icon="el-icon-plus"
-              @click.native.prevent="showAddModelsRegisterDialog"
-            >注册中心导入Interfaces</el-button>
+              @click.native.prevent="showChoseInteraceRegisterDialog"
+            >导入Interfaces</el-button>
           </el-form-item>
           <el-form-item>
             <el-button
@@ -312,7 +317,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="注册中心导入" width="800px"  :visible.sync="exportdialogFormVisible">
+    <el-dialog title="导入" width="800px"  :visible.sync="exportdialogFormVisible">
       <el-form
         status-icon
         class="small-space"
@@ -347,14 +352,117 @@
       </div>
     </el-dialog>
 
+
+    <el-dialog title="注册中心导入" width="800px" :visible.sync="RegisterFormVisible">
+      <div class="filter-container">
+        <el-form :inline="true">
+          <el-form-item>
+            <el-button
+              type="primary"
+              size="mini"
+              icon="el-icon-plus"
+              @click.native.prevent="showAddModelsRegisterDialog"
+            >注册中心导入Interfaces</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button
+              type="success"
+              size="mini"
+              @click.native.prevent="getinterfaceList"
+            >刷新</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <el-table
+        :data="interfacenameList"
+        v-loading.body="listLoading"
+        element-loading-text="loading"
+        border
+        fit
+        highlight-current-row
+      >
+        <el-table-column label="编号" align="center" width="45">
+          <template slot-scope="scope">
+            <span v-text="interfacegetIndex(scope.$index)"></span>
+          </template>
+        </el-table-column>
+        <el-table-column :show-overflow-tooltip="true"  label="Interfaces名" align="center" prop="interfacename" width="400"/>
+        <el-table-column :show-overflow-tooltip="true"  label="版本" align="center" prop="version" width="160"/>
+        <el-table-column :show-overflow-tooltip="true"  label="分组" align="center" prop="dgroup" width="160"/>
+      </el-table>
+      <el-pagination
+        @size-change="searchinterfacehandleSizeChange"
+        @current-change="searchinterfacehandleCurrentChange"
+        :current-page="searchinterface.page"
+        :page-size="searchinterface.size"
+        :total="searchinterfacetotal"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+      ></el-pagination>
+    </el-dialog>
+
+    <el-dialog title="选择Interface" width="800px" :visible.sync="ChoseInterfaceFormVisible">
+      <div class="filter-container">
+        <el-form :inline="true">
+          <el-form-item label="Interface:">
+            <el-input clearable v-model="searchinterface.interfacename" clearable @keyup.enter.native="searchInterface" placeholder="Interface"></el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="searchInterface" :loading="btnLoading">查询</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <el-table
+        :data="interfacenameList"
+        v-loading.body="listLoading"
+        @selection-change="handleSelectionChange"
+        element-loading-text="loading"
+        border
+        fit
+        highlight-current-row
+      >
+        <el-table-column
+          type="selection"
+          width="40">
+        </el-table-column>
+        <el-table-column label="编号" align="center" width="45">
+          <template slot-scope="scope">
+            <span v-text="interfacegetIndex(scope.$index)"></span>
+          </template>
+        </el-table-column>
+        <el-table-column :show-overflow-tooltip="true"  label="Interfaces名" align="center" prop="interfacename" width="400"/>
+        <el-table-column :show-overflow-tooltip="true"  label="版本" align="center" prop="version" width="160"/>
+        <el-table-column :show-overflow-tooltip="true"  label="分组" align="center" prop="dgroup" width="160"/>
+      </el-table>
+      <el-pagination
+        @size-change="searchinterfacehandleSizeChange"
+        @current-change="searchinterfacehandleCurrentChange"
+        :current-page="searchinterface.page"
+        :page-size="searchinterface.size"
+        :total="searchinterfacetotal"
+        :page-sizes="[10, 20, 30, 40]"
+        layout="total, sizes, prev, pager, next, jumper"
+      ></el-pagination>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click.native.prevent="ChoseInterfaceFormVisible = false">取消</el-button>
+        <el-button
+          type="success"
+          @click.native.prevent="addinterfacemethods"
+        >导入</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 <script>
 import { search, adddepunit, updatedepunit, removedepunit } from '@/api/deployunit/depunit'
+import { search as searchInterface, exportfromregister } from '@/api/deployunit/registercenterinterface'
 import { unix2CurrentTime } from '@/utils'
 import { mapGetters } from 'vuex'
 import { getenviromentallList as getenviromentallList } from '@/api/enviroment/testenviroment'
-import { searchdeployunitmodel, adddeployunitmodel, updatedeployunitmodel, removedeployunitmodel, exportfromregister } from '@/api/deployunit/depunitmodel'
+import { searchdeployunitmodel, adddeployunitmodel, updatedeployunitmodel, removedeployunitmodel, addinterfacemethods } from '@/api/deployunit/depunitmodel'
 import { getregister } from '@/api/enviroment/enviromentassemble'
 
 export default {
@@ -383,16 +491,23 @@ export default {
       itemKey: null,
       itemmodelKey: null,
       tmpdeployunitname: null,
+      tmpinterfacename: null,
       tmpprotocal: null,
+      multipleSelection: [],
       enviromentnameList: [], // 环境列表
       IterfaceList: [],
+      RInterfaceList: [],
       enviromentassembleList: [],
+      interfacenameList: [],
       depunitList: [], // 服务列表
       modelsList: [], // 服务Interfaces列表
       listLoading: false, // 数据加载等待动画
       total: 0, // 数据总数
+      searchinterfacetotal: 0,
       dialogStatus: 'add',
       modeldialogStatus: 'add',
+      RegisterFormVisible: false,
+      ChoseInterfaceFormVisible: false,
       exportdialogFormVisible: false,
       dialogFormVisible: false,
       ModelsFormVisible: false,
@@ -433,6 +548,11 @@ export default {
         page: 1,
         size: 10,
         deployunitid: ''
+      },
+      searchinterface: {
+        page: 1,
+        size: 10,
+        interfacename: ''
       },
       tmpmodel: {
         id: '',
@@ -489,6 +609,32 @@ export default {
 
   methods: {
     unix2CurrentTime,
+    addinterfacemethods() {
+      this.RInterfaceList = []
+      if (this.multipleSelection.length === 0) {
+        this.$message.error('请选择导入的Interface')
+      } else {
+        for (let i = 0; i < this.multipleSelection.length; i++) {
+          this.RInterfaceList.push({
+            'interfacename': this.multipleSelection[i].interfacename,
+            'version': this.multipleSelection[i].version,
+            'dgroup': this.multipleSelection[i].dgroup,
+            'id': this.multipleSelection[i].id,
+            'deployunitid': this.tmpdeploymodel.deployunitid
+          })
+        }
+        addinterfacemethods(this.RInterfaceList).then(() => {
+          this.ChoseInterfaceFormVisible = false
+          this.searchdeployunitmodel()
+          this.$message.success('装载成功')
+        }).catch(res => {
+          this.$message.error('装载失败')
+        })
+      }
+    },
+    handleSelectionChange(rows) {
+      this.multipleSelection = rows
+    },
     searchdm() {
       this.searchdeployunitmodel()
     },
@@ -564,6 +710,27 @@ export default {
       })
     },
 
+    getinterfaceList() {
+      this.searchinterface.interfacename = this.tmpinterfacename
+      searchInterface(this.searchinterface).then(response => {
+        this.interfacenameList = response.data.list
+        this.searchinterfacetotal = response.data.total
+      }).catch(res => {
+        this.$message.error('加载服务列表失败')
+      })
+    },
+
+    searchInterface() {
+      this.search.page = 1
+      searchInterface(this.search).then(response => {
+        this.interfacenameList = response.data.list
+        this.searchinterfacetotal = response.data.total
+      }).catch(res => {
+        this.$message.error('搜索失败')
+      })
+      this.tmpinterfacename = this.searchinterface.interfacename
+    },
+
     searchdeployunitmodel() {
       searchdeployunitmodel(this.tmpdeploymodel).then(response => {
         this.modelsList = response.data.list
@@ -617,6 +784,17 @@ export default {
       this.search.page = page
       this.getdepunitList()
     },
+
+    searchinterfacehandleSizeChange(size) {
+      this.searchinterface.page = 1
+      this.searchinterface.size = size
+      this.getinterfaceList()
+    },
+
+    searchinterfacehandleCurrentChange(page) {
+      this.searchinterface.page = page
+      this.getinterfaceList()
+    },
     /**
      * 表格序号
      * 可参考自定义表格序号
@@ -630,6 +808,10 @@ export default {
 
     modelgetIndex(index) {
       return (this.tmpdeploymodel.page - 1) * this.tmpdeploymodel.size + index + 1
+    },
+
+    interfacegetIndex(index) {
+      return (this.searchinterface.page - 1) * this.searchinterface.size + index + 1
     },
     /**
      * 显示添加服务对话框
@@ -646,6 +828,12 @@ export default {
       this.tmpdepunit.memo = ''
       this.tmpdepunit.creator = this.name
       this.tmpdepunit.projectid = window.localStorage.getItem('pid')
+    },
+
+    showInterfaceDialog() {
+      // 显示新增对话框
+      this.RegisterFormVisible = true
+      this.searchInterface()
     },
     /**
      * 添加服务
@@ -739,6 +927,11 @@ export default {
       this.tmpregistercenter.assemblename = ''
       this.tmpregistercenter.envid = ''
       this.tmpregistercenter.assembleid = ''
+    },
+
+    showChoseInteraceRegisterDialog(index) {
+      // 显示新增对话框
+      this.ChoseInterfaceFormVisible = true
     },
     /**
      * 更新服务
