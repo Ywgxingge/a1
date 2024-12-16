@@ -305,8 +305,8 @@
             </div>
           </el-select>
         </el-form-item>
-        <el-form-item label="模块" prop="modelname" required >
-          <el-select v-model="tmpapicases.modelname" clearable  style="width: 500px" placeholder="模块" @change="modelselectChanged($event)">
+        <el-form-item label="Interface" prop="modelname" required >
+          <el-select v-model="tmpapicases.modelname" clearable  style="width: 500px" placeholder="Interface" @change="modelselectChanged($event)">
             <el-option label="请选择" value="''" style="display: none" />
             <div v-for="(model, index) in modelList" :key="index">
               <el-option :label="model.modelname" :value="model.modelname" required/>

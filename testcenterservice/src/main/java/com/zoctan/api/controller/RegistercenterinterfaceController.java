@@ -139,6 +139,7 @@ public class RegistercenterinterfaceController {
                                 }
                                 Condition con = new Condition(Registercenterinterface.class);
                                 con.createCriteria().andCondition("interfacename = '" + Interface + "'")
+                                        .andCondition("projectid = " + projectid)
                                         .andCondition("version = '" + Version + "'")
                                         .andCondition("dgroup = '" + Group + "'");
                                 if (registercenterinterfaceService.ifexist(con) == 0) {
@@ -214,45 +215,45 @@ public class RegistercenterinterfaceController {
                                     if (methodsParam != null && !methodsParam.isEmpty()) {
                                         methods = Arrays.asList(methodsParam.split(","));
                                     }
-                                    Condition con = new Condition(DeployunitModel.class);
-                                    con.createCriteria()
-                                            .andCondition("modelname = '" + serviceInterface + "'");
-                                    if (deployunitModelService.ifexist(con) == 0) {
-                                        DeployunitModel deployunitModel = new DeployunitModel();
-                                        deployunitModel.setModelname(serviceInterface);
-                                        deployunitModel.setVersion(Version);
-                                        deployunitModel.setDgroup(Group);
-                                        deployunitModel.setCreateTime(new Date());
-                                        deployunitModel.setLastmodifyTime(new Date());
-                                        deployunitModel.setMemo("从注册中心导入");
-                                        deployunitModelService.save(deployunitModel);
+                                    Condition con = new Condition(Registercenterinterface.class);
+                                    con.createCriteria().andCondition("interfacename = '" + serviceInterface + "'")
+                                            .andCondition("projectid = " + projectid)
+                                            .andCondition("version = '" + Version + "'")
+                                            .andCondition("dgroup = '" + Group + "'");
+                                    if (registercenterinterfaceService.ifexist(con) == 0) {
+                                        Registercenterinterface registercenterinterface = new Registercenterinterface();
+                                        registercenterinterface.setInterfacename(serviceInterface);
+                                        registercenterinterface.setVersion(Version);
+                                        registercenterinterface.setDgroup(Group);
+                                        registercenterinterface.setProjectid(projectid);
+                                        registercenterinterface.setCreateTime(new Date());
+                                        registercenterinterface.setLastmodifyTime(new Date());
+                                        registercenterinterfaceService.save(registercenterinterface);
                                         for (String method:methods) {
-                                            Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
-                                            dubbomodelmethods.setMethodname(method);
-                                            dubbomodelmethods.setModelid(null);
-                                            dubbomodelmethods.setModelid(deployunitModel.getId());
-                                            dubbomodelmethods.setCreateTime(new Date());
-                                            dubbomodelmethods.setLastmodifyTime(new Date());
-                                            dubbomodelmethodsService.save(dubbomodelmethods);
+                                            Registercentermethods registercentermethods=new Registercentermethods();
+                                            registercentermethods.setMethodname(method);
+                                            registercentermethods.setId(null);
+                                            registercentermethods.setInterfaceid(registercenterinterface.getId());
+                                            registercentermethods.setCreateTime(new Date());
+                                            registercentermethods.setLastmodifyTime(new Date());
+                                            registercentermethodsService.save(registercentermethods);
                                         }
                                     }else {
-                                        DeployunitModel deployunitModel=deployunitModelService.listByCondition(con).get(0);
-                                        deployunitModel.setDgroup(Group);
-                                        deployunitModel.setVersion(Version);
-                                        deployunitModel.setLastmodifyTime(new Date());
-                                        deployunitModelService.updateDeploy(deployunitModel);
-                                        dubboapiService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname(),deployunitModel.getVersion(),deployunitModel.getDgroup());
-                                        apicasesService.updateApibymodelid(deployunitModel.getId(), deployunitModel.getModelname());
-                                        long deploymodelid=deployunitModel.getId();
-                                        dubbomodelmethodsService.deletemethods(deploymodelid);
+                                        Registercenterinterface registercenterinterface=registercenterinterfaceService.listByCondition(con).get(0);
+                                        registercenterinterface.setDgroup(Group);
+                                        registercenterinterface.setVersion(Version);
+                                        registercenterinterface.setLastmodifyTime(new Date());
+                                        registercenterinterfaceService.updateDic(registercenterinterface);
+                                        long deploymodelid=registercenterinterface.getId();
+                                        registercentermethodsService.deletemethods(deploymodelid);
                                         for (String method:methods) {
-                                            Dubbomodelmethods dubbomodelmethods=new Dubbomodelmethods();
-                                            dubbomodelmethods.setMethodname(method);
-                                            dubbomodelmethods.setModelid(null);
-                                            dubbomodelmethods.setModelid(deployunitModel.getId());
-                                            dubbomodelmethods.setCreateTime(new Date());
-                                            dubbomodelmethods.setLastmodifyTime(new Date());
-                                            dubbomodelmethodsService.save(dubbomodelmethods);
+                                            Registercentermethods registercentermethods=new Registercentermethods();
+                                            registercentermethods.setMethodname(method);
+                                            registercentermethods.setId(null);
+                                            registercentermethods.setInterfaceid(registercenterinterface.getId());
+                                            registercentermethods.setCreateTime(new Date());
+                                            registercentermethods.setLastmodifyTime(new Date());
+                                            registercentermethodsService.save(registercentermethods);
                                         }
                                     }
                                 }
@@ -261,7 +262,7 @@ public class RegistercenterinterfaceController {
                             }
                         }
                     } else {
-                        System.out.println("No Dubbo services found in ZooKeeper");
+                        return ResultGenerator.genFailedResult("No Dubbo services found in ZooKeeper");
                     }
                 } catch (Exception ex) {
                     return ResultGenerator.genFailedResult("连接zookeeper异常！：" + ex.getMessage());
