@@ -16,7 +16,7 @@
             icon="el-icon-plus"
             v-if="hasPermission('testscene:add')"
             @click.native.prevent="showAddtestsceneDialog"
-          >添加测试场景</el-button>
+          >创建测试场景</el-button>
 
 <!--          <el-button-->
 <!--            type="primary"-->
@@ -1929,121 +1929,58 @@
         </div>
         <div class="right-component">
           <el-form inline="true"
-            status-icon
-            class="small-space"
-            label-position="left"
-            label-width="80px"
-            style="width: 950px; margin-left:50px;"
-            :model="tmpapicasesdata"
-            ref="tmpapicasesdata"
+                   status-icon
+                   class="small-space"
+                   label-position="left"
+                   label-width="80px"
+                   style="width: 950px; margin-left:50px;"
+                   :model="tmpapicasesdata"
+                   ref="tmpapicasesdata"
           >
             <el-form :inline="true" :model="tmptest" ref="tmptest">
               <el-form-item label="调试目标：" required>
                 <el-input style="width:250px" placeholder="未选择"  readonly="true" v-model="tmptest.casename"/>
               </el-form-item>
-            <el-form-item label="环境：" prop="enviromentname"  required>
-              <el-select style="width:250px" v-model="tmptest.enviromentname"  placeholder="环境" @change="EnviromentselectChanged($event)" >
-                <el-option label="请选择"  value=""  />
-                <div v-for="(enviroment, index) in enviromentnameList" :key="index">
-                  <el-option :label="enviroment.enviromentname" :value="enviroment.enviromentname" required />
-                </div>
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button
-                type="success"
-                size="mini"
-                v-if="hasPermission('testscene:list')"
-                @click.native.prevent="addnewapicasesdata"
-              >保存用例数据</el-button>
-              <el-button
-                type="success"
-                size="mini"
-                v-if="hasPermission('testscene:list')"
-                @click.native.prevent="runtest"
-              >调试</el-button>
-            </el-form-item>
-            <el-tabs v-model="activebbbName" type="card" >
-              <el-tab-pane label="用例数据" name="xxx">
-                <el-tabs v-model="activeaaaName" type="card" ref="tabs">
-                  <el-tab-pane label="Header" name="zero">
-                    <template>
-                      <el-table :data="Headertabledatas" fit
-                                highlight-current-row border>
-                        <el-table-column label="参数" prop="apiparam" align="center" width="300">
-                          <template slot-scope="scope">
-                            <el-input size="mini" readonly="true" v-model="scope.row.apiparam"></el-input>
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="值" prop="apiparamvalue" align="center" width="450">
-                          <template slot-scope="scope">
-                            <el-input size="mini" placeholder="值" v-model="scope.row.apiparamvalue"></el-input>
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="加密方式" prop="encyptype" align="center" width="200">
-                          <template slot-scope="scope">
-                            <el-select style="width: 120px" v-model="scope.row.encyptype" filterable placeholder="加密方式" >
-                              <el-option label="无" value="无" />
-                              <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
-                                <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
-                              </div>
-                            </el-select>
-                          </template>
-                        </el-table-column>
-                      </el-table>
-                    </template>
-                  </el-tab-pane>
-                  <el-tab-pane label="Params" name="first">
-                    <template>
-                      <el-table :data="Paramstabledatas" border>
-                        <el-table-column label="参数"  align="center" width="200">
-                          <template slot-scope="scope">
-                            <el-input size="mini" readonly="true" v-model="scope.row.apiparam"></el-input>
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="值类型"  align="center" width="350">
-                          <template slot-scope="scope">
-                            <el-input size="mini" readonly="true" v-model="scope.row.paramstype"></el-input>
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="值"  align="center" width="250">
-                          <template slot-scope="scope">
-                            <el-input size="mini" placeholder="值" v-model="scope.row.apiparamvalue"></el-input>
-                          </template>
-                        </el-table-column>
-                        <el-table-column label="加密方式" prop="encyptype" align="center" width="150">
-                          <template slot-scope="scope">
-                            <el-select style="width: 120px" v-model="scope.row.encyptype" filterable placeholder="加密方式" >
-                              <el-option label="无" value="无" />
-                              <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
-                                <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
-                              </div>
-                            </el-select>
-                          </template>
-                        </el-table-column>
-                      </el-table>
-                    </template>
-                  </el-tab-pane>
-                  <el-tab-pane label="Body" name="second">
-                    <template>
-                      <div v-if="BodyParamDataVisible">
-                        <el-table :data="Bodytabledatas" border>
-                          <el-table-column label="参数"  align="center">
+              <el-form-item label="环境：" prop="enviromentname"  required>
+                <el-select style="width:250px" v-model="tmptest.enviromentname"  placeholder="环境" @change="EnviromentselectChanged($event)" >
+                  <el-option label="请选择"  value=""  />
+                  <div v-for="(enviroment, index) in enviromentnameList" :key="index">
+                    <el-option :label="enviroment.enviromentname" :value="enviroment.enviromentname" required />
+                  </div>
+                </el-select>
+              </el-form-item>
+              <el-form-item>
+                <el-button
+                  type="success"
+                  size="mini"
+                  v-if="hasPermission('testscene:list')"
+                  @click.native.prevent="addnewapicasesdata"
+                >保存用例数据</el-button>
+                <el-button
+                  type="success"
+                  size="mini"
+                  v-if="hasPermission('testscene:list')"
+                  @click.native.prevent="runtest"
+                >调试</el-button>
+              </el-form-item>
+              <el-tabs v-model="activebbbName" type="card" >
+                <el-tab-pane label="用例数据" name="xxx">
+                  <el-tabs v-model="activeaaaName" type="card" ref="tabs">
+                    <el-tab-pane label="Header" v-if="showhttp" name="zero">
+                      <template>
+                        <el-table :data="Headertabledatas" fit
+                                  highlight-current-row border>
+                          <el-table-column label="参数" prop="apiparam" align="center" width="300">
                             <template slot-scope="scope">
-                              <el-input size="mini" placeholder="参数名" v-model="scope.row.apiparam"></el-input>
+                              <el-input size="mini" readonly="true" v-model="scope.row.apiparam"></el-input>
                             </template>
                           </el-table-column>
-                          <el-table-column label="值类型"  align="center">
+                          <el-table-column label="值" prop="apiparamvalue" align="center" width="450">
                             <template slot-scope="scope">
-                              <el-input size="mini" readonly="true" v-model="scope.row.paramstype"></el-input>
+                              <el-input size="mini" placeholder="值" v-model="scope.row.apiparamvalue"></el-input>
                             </template>
                           </el-table-column>
-                          <el-table-column label="默认值"  align="center">
-                            <template slot-scope="scope">
-                              <el-input size="mini" placeholder="默认值" v-model="scope.row.apiparamvalue"></el-input>
-                            </template>
-                          </el-table-column>
-                          <el-table-column label="加密方式" prop="encyptype" align="center">
+                          <el-table-column label="加密方式" prop="encyptype" align="center" width="200">
                             <template slot-scope="scope">
                               <el-select style="width: 120px" v-model="scope.row.encyptype" filterable placeholder="加密方式" >
                                 <el-option label="无" value="无" />
@@ -2054,459 +1991,543 @@
                             </template>
                           </el-table-column>
                         </el-table>
-                      </div>
-                      <div v-if="BodyDataVisible">
-                        <el-form-item  prop="apiparamvalue" >
-                        <el-input style="width: 950px"
-                            type="textarea"
-                            rows="15" cols="10"
-                            prefix-icon="el-icon-message"
-                            auto-complete="off"
-                            v-model.trim="tmpapicasesbodydata.apiparamvalue"
-                          />
-                        </el-form-item>
-                        <el-form-item label="加密方式："  prop="encyptype">
-                          <template slot-scope="scope">
-                            <el-select style="width: 500px" v-model="tmpapicasesbodydata.encyptype" filterable placeholder="加密方式" >
-                              <el-option label="无" value="无" />
-                              <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
-                                <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
-                              </div>
-                            </el-select>
-                          </template>
-                        </el-form-item>
-                      </div>
-                    </template>
-
-                  </el-tab-pane>
-                  <el-tab-pane label="使用变量" name="third">
-                    <uservariables style="width: 950px"></uservariables>
-                  </el-tab-pane>
-                </el-tabs>
-              </el-tab-pane>
-              <el-tab-pane label="断言" name="second">
-                <template>
-                  <el-tabs v-model="assertactiveName"  type="card" ref="asserttabs">
-                    <el-tab-pane label="接口断言" name="zero">
-                      <template>
-                        <div class="filter-container">
-                          <el-form :inline="true"  :model="searchassert" ref="searchcase" >
-                            <el-form-item>
-                              <el-button
-                                type="primary"
-                                size="mini"
-                                icon="el-icon-plus"
-                                @click.native.prevent="showAddassertDialog"
-                              >添加接口断言
-                              </el-button>
-                            </el-form-item>
-
-                            <el-form-item label="接口断言类型:"  prop="asserttype" >
-                              <el-select v-model="searchassert.asserttype" placeholder="断言类型" >
-                                <el-option label="Respone断言" value="Respone"></el-option>
-                                <el-option label="Json断言" value="Json"></el-option>
-                                <el-option label="Xml断言" value="Xml"></el-option>
-                              </el-select>
-                            </el-form-item>
-
-                            <el-form-item>
-                              <el-button type="primary" @click="searchassertBy" :loading="btnLoading">查询</el-button>
-                            </el-form-item>
-
-                          </el-form>
-                        </div>
-                        <el-table
-                          ref="assertTable"
-                          :data="assertList"
-                          :key="assertitemKey"
-                          border
-                          fit
-                          highlight-current-row
-                        >
-                          <el-table-column label="编号" align="center" width="60">
-                            <template slot-scope="scope">
-                              <span v-text="assertgetIndex(scope.$index)"></span>
-                            </template>
-                          </el-table-column>
-                          <el-table-column label="断言类型"  align="center" prop="asserttype" width="80"/>
-                          <el-table-column label="断言子类型"  align="center" prop="assertsubtype" width="120"/>
-                          <el-table-column label="表达式"  align="center" prop="expression" width="150"/>
-                          <el-table-column label="条件" align="center" prop="assertcondition" width="90"/>
-                          <el-table-column label="期望值"  align="center" prop="assertvalues" width="180"/>
-                          <el-table-column label="断言值类型"  align="center" prop="assertvaluetype" width="100"/>
-                          <el-table-column label="管理" align="center"  width="180">
-                            <template slot-scope="scope">
-                              <el-button
-                                type="warning"
-                                size="mini"
-                                @click.native.prevent="showUpdateapicasesassertDialog(scope.$index)"
-                              >修改
-                              </el-button>
-                              <el-button
-                                type="danger"
-                                size="mini"
-                                @click.native.prevent="removeapicasesassert(scope.$index)"
-                              >删除
-                              </el-button>
-                            </template>
-                          </el-table-column>
-                        </el-table>
-                        <el-pagination
-                          @size-change="asserthandleSizeChange"
-                          @current-change="asserthandleCurrentChange"
-                          :current-page="searchassert.page"
-                          :page-size="searchassert.size"
-                          :total="asserttotal"
-                          :page-sizes="[10, 20, 30, 40]"
-                          layout="total, sizes, prev, pager, next, jumper"
-                        ></el-pagination>
                       </template>
                     </el-tab-pane>
-                    <el-tab-pane label="数据库断言" name="first">
+                    <el-tab-pane label="Params" v-if="showhttp" name="first">
                       <template>
-                        <div class="filter-container">
-                          <el-form :inline="true"  :model="searchdbassert" ref="searchdbassert" >
-                            <el-form-item>
-                              <el-button
-                                type="primary"
-                                size="mini"
-                                icon="el-icon-plus"
-                                @click.native.prevent="showAdddbassertDialog"
-                              >添加数据库断言
-                              </el-button>
-                            </el-form-item>
-
-                            <el-form-item label="环境：" prop="enviroment"  >
-                              <el-select clearable style="width:200px" v-model="searchdbassert.enviroment"  placeholder="环境" @change="dbassertEnviromentselectChanged($event)"   >
-                                <el-option label="请选择"  value=""  />
-                                <div v-for="(enviroment, index) in enviromentnameList" :key="index">
-                                  <el-option :label="enviroment.enviromentname" :value="enviroment.enviromentname" required />
-                                </div>
-                              </el-select>
-                            </el-form-item>
-
-                            <el-form-item label="数据库组件：" prop="assemblename"  >
-                              <el-select clearable v-model="searchdbassert.assemblename" filterable placeholder="数据库组件" style="width:100%">
-                                <el-option label="请选择" value="''" style="display: none" />
-                                <div v-for="(macname, index) in enviroment_assembleList" :key="index">
-                                  <el-option :label="macname.deployunitname" :value="macname.deployunitname" required/>
-                                </div>
-                              </el-select>
-                            </el-form-item>
-                            <el-form-item>
-                              <el-button type="primary" @click="searchdbassertBy" :loading="btnLoading">查询</el-button>
-                            </el-form-item>
-
-                          </el-form>
-                        </div>
-                        <el-table
-                          ref="assertTable"
-                          :data="dbassertList"
-                          :key="dbassertitemKey"
-                          border
-                          fit
-                          highlight-current-row
-                        >
-                          <el-table-column label="编号" align="center" width="60">
+                        <el-table :data="Paramstabledatas" border>
+                          <el-table-column label="参数"  align="center" width="200">
                             <template slot-scope="scope">
-                              <span v-text="dbassertgetIndex(scope.$index)"></span>
+                              <el-input size="mini" readonly="true" v-model="scope.row.apiparam"></el-input>
                             </template>
                           </el-table-column>
-                          <el-table-column label="环境"  align="center" prop="enviroment" width="150"/>
-                          <el-table-column label="组件"  align="center" prop="assemblename" width="120"/>
-                          <el-table-column  :show-overflow-tooltip="true"   label="查询sql"  align="center" prop="expression" width="300"/>
-                          <el-table-column label="结果条数"  align="center" prop="expectrecordsnums" width="100"/>
-                          <el-table-column label="管理" align="center"  width="230">
+                          <el-table-column label="值类型"  align="center" width="350">
                             <template slot-scope="scope">
-                              <el-button
-                                type="warning"
-                                size="mini"
-                                @click.native.prevent="showUpdateapicasesdbassertDialog(scope.$index)"
-                              >修改
-                              </el-button>
-                              <el-button
-                                type="danger"
-                                size="mini"
-                                @click.native.prevent="removeapicasesdbassert(scope.$index)"
-                              >删除
-                              </el-button>
-                              <el-button
-                                type="primary"
-                                size="mini"
-                                @click.native.prevent="showapicasesdbassertvalueDialog(scope.$index)"
-                              >断言值
-                              </el-button>
+                              <el-input size="mini" readonly="true" v-model="scope.row.paramstype"></el-input>
                             </template>
                           </el-table-column>
-
+                          <el-table-column label="值"  align="center" width="250">
+                            <template slot-scope="scope">
+                              <el-input size="mini" placeholder="值" v-model="scope.row.apiparamvalue"></el-input>
+                            </template>
+                          </el-table-column>
+                          <el-table-column label="加密方式" prop="encyptype" align="center" width="150">
+                            <template slot-scope="scope">
+                              <el-select style="width: 120px" v-model="scope.row.encyptype" filterable placeholder="加密方式" >
+                                <el-option label="无" value="无" />
+                                <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
+                                  <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
+                                </div>
+                              </el-select>
+                            </template>
+                          </el-table-column>
                         </el-table>
-                        <el-pagination
-                          @size-change="dbasserthandleSizeChange"
-                          @current-change="dbasserthandleCurrentChange"
-                          :current-page="searchdbassert.page"
-                          :page-size="searchdbassert.size"
-                          :total="dbasserttotal"
-                          :page-sizes="[10, 20, 30, 40]"
-                          layout="total, sizes, prev, pager, next, jumper"
-                        ></el-pagination>
                       </template>
+                    </el-tab-pane>
+                    <el-tab-pane label="Body" v-if="showhttp" name="second">
+                      <template>
+                        <div v-if="BodyParamDataVisible">
+                          <el-table :data="Bodytabledatas" border>
+                            <el-table-column label="参数"  align="center">
+                              <template slot-scope="scope">
+                                <el-input size="mini" placeholder="参数名" v-model="scope.row.apiparam"></el-input>
+                              </template>
+                            </el-table-column>
+                            <el-table-column label="值类型"  align="center">
+                              <template slot-scope="scope">
+                                <el-input size="mini" readonly="true" v-model="scope.row.paramstype"></el-input>
+                              </template>
+                            </el-table-column>
+                            <el-table-column label="默认值"  align="center">
+                              <template slot-scope="scope">
+                                <el-input size="mini" placeholder="默认值" v-model="scope.row.apiparamvalue"></el-input>
+                              </template>
+                            </el-table-column>
+                            <el-table-column label="加密方式" prop="encyptype" align="center">
+                              <template slot-scope="scope">
+                                <el-select style="width: 120px" v-model="scope.row.encyptype" filterable placeholder="加密方式" >
+                                  <el-option label="无" value="无" />
+                                  <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
+                                    <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
+                                  </div>
+                                </el-select>
+                              </template>
+                            </el-table-column>
+                          </el-table>
+                        </div>
+                        <div v-if="BodyDataVisible">
+                          <el-form-item  prop="apiparamvalue" >
+                            <el-input style="width: 950px"
+                                      type="textarea"
+                                      rows="15" cols="10"
+                                      prefix-icon="el-icon-message"
+                                      auto-complete="off"
+                                      v-model.trim="tmpapicasesbodydata.apiparamvalue"
+                            />
+                          </el-form-item>
+                          <el-form-item label="加密方式："  prop="encyptype">
+                            <template slot-scope="scope">
+                              <el-select style="width: 500px" v-model="tmpapicasesbodydata.encyptype" filterable placeholder="加密方式" >
+                                <el-option label="无" value="无" />
+                                <div v-for="(Encrytype, index) in EncrytypeList" :key="index">
+                                  <el-option :label="Encrytype.dicname" :value="Encrytype.dicname"/>
+                                </div>
+                              </el-select>
+                            </template>
+                          </el-form-item>
+                        </div>
+                      </template>
+
+                    </el-tab-pane>
+                    <el-tab-pane label="参数值" v-if="showdubbo" name="zero">
+                      <template>
+                        <el-table :data="dubbocasedatasList" border>
+                          <el-table-column label="参数"  align="center">
+                            <template slot-scope="scope">
+                              <el-input size="mini" readonly="true" v-model="scope.row.apiparam"></el-input>
+                            </template>
+                          </el-table-column>
+                          <el-table-column label="值类型"  align="center">
+                            <template slot-scope="scope">
+                              <el-input size="mini" readonly="true" v-model="scope.row.paramstype"></el-input>
+                            </template>
+                          </el-table-column>
+                          <el-table-column label="值"  align="center">
+                            <template slot-scope="scope">
+                              <el-input size="mini" placeholder="值" v-model="scope.row.apiparamvalue"></el-input>
+                            </template>
+                          </el-table-column>
+                        </el-table>
+                      </template>
+                    </el-tab-pane>
+                    <el-tab-pane label="使用变量" name="third">
+                      <uservariables style="width: 950px"></uservariables>
                     </el-tab-pane>
                   </el-tabs>
-                </template>
-              </el-tab-pane>
-              <el-tab-pane label="前置条件" name="xxx1">
-                <div class="filter-container">
-                  <el-form :inline="true">
-                    <el-form-item>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        icon="el-icon-plus"
-                        v-if="hasPermission('testscene:scenecasecondition')"
-                        @click.native.prevent="ShowAddcasecaseconditionDialog"
-                      >添加前置接口</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        icon="el-icon-plus"
-                        v-if="hasPermission('testscene:scenecasecondition')"
-                        @click.native.prevent="AddcasedbconditionDialog"
-                      >添加前置数据库</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        icon="el-icon-plus"
-                        v-if="hasPermission('testscene:scenecasecondition')"
-                        @click.native.prevent="showAddSceneCasedelayconditionDialog"
-                      >添加前置延时</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        icon="el-icon-plus"
-                        v-if="hasPermission('testscene:scenecasecondition')"
-                        @click.native.prevent="showAddscriptDialog"
-                      >添加前置脚本</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        v-if="hasPermission('testscene:scenecasecondition')"
-                        @click.native.prevent="showdebugconditionorderDialog"
-                      >设置前置条件顺序</el-button>
-                    </el-form-item>
-                  </el-form>
-                </div>
+                </el-tab-pane>
+                <el-tab-pane label="断言" name="second">
+                  <template>
+                    <el-tabs v-model="assertactiveName"  type="card" ref="asserttabs">
+                      <el-tab-pane label="接口断言" name="zero">
+                        <template>
+                          <div class="filter-container">
+                            <el-form :inline="true"  :model="searchassert" ref="searchcase" >
+                              <el-form-item>
+                                <el-button
+                                  type="primary"
+                                  size="mini"
+                                  icon="el-icon-plus"
+                                  @click.native.prevent="showAddassertDialog"
+                                >添加接口断言
+                                </el-button>
+                              </el-form-item>
 
-                1.接口前置条件：
-                <el-table
-                  :data="apiconditioncaseList"
-                  border
-                  fit
-                  highlight-current-row
-                >
-                  <el-table-column label="编号" align="center" width="45">
-                    <template slot-scope="scope">
-                      <span v-text="apiconditioncaseIndex(scope.$index)"></span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="前置条件名" :show-overflow-tooltip="true"  align="center" prop="subconditionname" width="110"/>
-                  <el-table-column label="前置所属" :show-overflow-tooltip="true"  align="center" prop="conditionname" width="110"/>
-                  <el-table-column label="前置接口" :show-overflow-tooltip="true"  align="center" prop="casename" width="110"/>
-                  <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
-                  </el-table-column>
-                  <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="管理" align="center"
-                                   v-if="hasPermission('testscene:caseupdateapicondition')  || hasPermission('testscene:casedeleteapicondition')">
-                    <template slot-scope="scope">
-                      <el-button
-                        type="warning"
-                        size="mini"
-                        v-if="hasPermission('testscene:caseupdateapicondition') && scope.row.id !== id"
-                        @click.native.prevent="showUpdateapiconditionDialog(scope.$index)"
-                      >修改</el-button>
-                      <el-button
-                        type="danger"
-                        size="mini"
-                        v-if="hasPermission('testscene:casedeleteapicondition') && scope.row.id !== id"
-                        @click.native.prevent="removecaseapicondition(scope.$index)"
-                      >删除</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        v-if="hasPermission('apicases:params') && scope.row.id !== id"
-                        @click.native.prevent="showCaseVariablesforConditionDialog(scope.$index)"
-                      >提取变量
-                      </el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                2.延时前置条件：
-                <el-table
-                  :data="delayconditionList"
-                  :key="itemKey"
-                  border
-                  fit
-                  highlight-current-row
-                >
-                  <el-table-column label="编号" align="center" width="60">
-                    <template slot-scope="scope">
-                      <span v-text="delaycasegetIndex(scope.$index)"></span>
-                    </template>
-                  </el-table-column>
+                              <el-form-item label="接口断言类型:"  prop="asserttype" >
+                                <el-select v-model="searchassert.asserttype" placeholder="断言类型" >
+                                  <el-option label="Respone断言" value="Respone"></el-option>
+                                  <el-option label="Json断言" value="Json"></el-option>
+                                  <el-option label="Xml断言" value="Xml"></el-option>
+                                </el-select>
+                              </el-form-item>
 
-                  <el-table-column label="前置条件名" align="center" prop="subconditionname" width="110"/>
-                  <el-table-column label="前置所属" align="center" prop="conditionname" width="110"/>
-                  <el-table-column label="等待时间(秒)" align="center" prop="delaytime" width="110">
-                  </el-table-column>
-                  <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
-                  </el-table-column>
-                  <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="管理" align="center"
-                                   v-if="hasPermission('delaycondition:update')  || hasPermission('delaycondition:delete')">
-                    <template slot-scope="scope">
-                      <el-button
-                        type="warning"
-                        size="mini"
-                        v-if="hasPermission('delaycondition:update') && scope.row.id !== id"
-                        @click.native.prevent="showUpdatedelayconditionDialog(scope.$index)"
-                      >修改</el-button>
-                      <el-button
-                        type="danger"
-                        size="mini"
-                        v-if="hasPermission('delaycondition:delete') && scope.row.id !== id"
-                        @click.native.prevent="removedelaycondition(scope.$index)"
-                      >删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                3.数据库前置条件：
-                <el-table
-                  :data="dbconditioncaseList"
-                  table-layout='auto'
-                  class="tableAuto"
-                  border
-                  fit
-                  highlight-current-row
-                >
-                  <el-table-column label="编号" align="center" width="50">
-                    <template slot-scope="scope">
-                      <span v-text="dbconditioncaseIndex(scope.$index)"></span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="前置条件名" :show-overflow-tooltip="true" align="center" prop="subconditionname" width="100"/>
-                  <el-table-column label="前置所属" :show-overflow-tooltip="true" align="center" prop="conditionname" width="110"/>
-                  <el-table-column label="环境" align="center" prop="enviromentname" width="100"/>
-                  <el-table-column label="组件名" align="center" prop="assemblename" width="100"/>
-                  <el-table-column label="Sql类型" align="center" prop="dbtype" width="70"/>
-                  <el-table-column label="Sql内容" align="center" prop="dbcontent" width="80">
-                    <template slot-scope="scope">
-                      <el-popover trigger="hover" placement="top">
-                        <p>{{ scope.row.dbcontent }}</p>
-                        <div slot="reference" class="name-wrapper">
-                          <el-tag size="medium">...</el-tag>
-                        </div>
-                      </el-popover>
-                    </template>
-                  </el-table-column>>
-                  <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="120">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
-                  </el-table-column>
-                  <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="120">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
-                    </template>
-                  </el-table-column>
+                              <el-form-item>
+                                <el-button type="primary" @click="searchassertBy" :loading="btnLoading">查询</el-button>
+                              </el-form-item>
 
-                  <el-table-column label="管理" align="center"  width="250"
-                                   v-if="hasPermission('dbcondition:update')  || hasPermission('dbcondition:delete')">
-                    <template slot-scope="scope">
-                      <el-button
-                        type="warning"
-                        size="mini"
-                        v-if="hasPermission('dbcondition:update') && scope.row.id !== id"
-                        @click.native.prevent="showUpdatedbconditionDialog(scope.$index)"
-                      >修改</el-button>
-                      <el-button
-                        type="danger"
-                        size="mini"
-                        v-if="hasPermission('dbcondition:delete') && scope.row.id !== id"
-                        @click.native.prevent="removedbcondition(scope.$index)"
-                      >删除</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        v-if="hasPermission('dbvariables:delete') && scope.row.id !== id"
-                        @click.native.prevent="showdbvariablesDialog(scope.$index)"
-                      >提取变量</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                4.脚本前置条件
-                <el-table
-                  :data="scriptconditionList"
-                  border
-                  fit
-                  highlight-current-row
-                >
-                  <el-table-column label="编号" align="center" width="60">
-                    <template slot-scope="scope">
-                      <span v-text="scriptcasegetIndex(scope.$index)"></span>
-                    </template>
-                  </el-table-column>
+                            </el-form>
+                          </div>
+                          <el-table
+                            ref="assertTable"
+                            :data="assertList"
+                            :key="assertitemKey"
+                            border
+                            fit
+                            highlight-current-row
+                          >
+                            <el-table-column label="编号" align="center" width="60">
+                              <template slot-scope="scope">
+                                <span v-text="assertgetIndex(scope.$index)"></span>
+                              </template>
+                            </el-table-column>
+                            <el-table-column label="断言类型"  align="center" prop="asserttype" width="80"/>
+                            <el-table-column label="断言子类型"  align="center" prop="assertsubtype" width="120"/>
+                            <el-table-column label="表达式"  align="center" prop="expression" width="150"/>
+                            <el-table-column label="条件" align="center" prop="assertcondition" width="90"/>
+                            <el-table-column label="期望值"  align="center" prop="assertvalues" width="180"/>
+                            <el-table-column label="断言值类型"  align="center" prop="assertvaluetype" width="100"/>
+                            <el-table-column label="管理" align="center"  width="180">
+                              <template slot-scope="scope">
+                                <el-button
+                                  type="warning"
+                                  size="mini"
+                                  @click.native.prevent="showUpdateapicasesassertDialog(scope.$index)"
+                                >修改
+                                </el-button>
+                                <el-button
+                                  type="danger"
+                                  size="mini"
+                                  @click.native.prevent="removeapicasesassert(scope.$index)"
+                                >删除
+                                </el-button>
+                              </template>
+                            </el-table-column>
+                          </el-table>
+                          <el-pagination
+                            @size-change="asserthandleSizeChange"
+                            @current-change="asserthandleCurrentChange"
+                            :current-page="searchassert.page"
+                            :page-size="searchassert.size"
+                            :total="asserttotal"
+                            :page-sizes="[10, 20, 30, 40]"
+                            layout="total, sizes, prev, pager, next, jumper"
+                          ></el-pagination>
+                        </template>
+                      </el-tab-pane>
+                      <el-tab-pane label="数据库断言" name="first">
+                        <template>
+                          <div class="filter-container">
+                            <el-form :inline="true"  :model="searchdbassert" ref="searchdbassert" >
+                              <el-form-item>
+                                <el-button
+                                  type="primary"
+                                  size="mini"
+                                  icon="el-icon-plus"
+                                  @click.native.prevent="showAdddbassertDialog"
+                                >添加数据库断言
+                                </el-button>
+                              </el-form-item>
 
-                  <el-table-column label="前置条件名" :show-overflow-tooltip="true" align="center" prop="subconditionname" width="110"/>
-                  <el-table-column label="前置所属" :show-overflow-tooltip="true" align="center" prop="conditionname" width="110"/>
-                  <el-table-column label="脚本" align="center" prop="script" width="110">
-                    <template slot-scope="scope">
-                      <el-popover trigger="hover" placement="top">
-                        <p>{{ scope.row.script }}</p>
-                        <div slot="reference" class="name-wrapper">
-                          <el-tag size="medium">...</el-tag>
-                        </div>
-                      </el-popover>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作人" align="center" prop="creator" width="70"/>
-                  <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
-                  </el-table-column>
-                  <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
-                    <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
-                    </template>
-                  </el-table-column>
+                              <el-form-item label="环境：" prop="enviroment"  >
+                                <el-select clearable style="width:200px" v-model="searchdbassert.enviroment"  placeholder="环境" @change="dbassertEnviromentselectChanged($event)"   >
+                                  <el-option label="请选择"  value=""  />
+                                  <div v-for="(enviroment, index) in enviromentnameList" :key="index">
+                                    <el-option :label="enviroment.enviromentname" :value="enviroment.enviromentname" required />
+                                  </div>
+                                </el-select>
+                              </el-form-item>
 
-                  <el-table-column label="管理" width="250" align="center"
-                                   v-if="hasPermission('scriptcondition:update')  || hasPermission('scriptcondition:delete')">
-                    <template slot-scope="scope">
-                      <el-button
-                        type="warning"
-                        size="mini"
-                        v-if="hasPermission('scriptcondition:update') && scope.row.id !== id"
-                        @click.native.prevent="showUpdatescriptconditionDialog(scope.$index)"
-                      >修改</el-button>
-                      <el-button
-                        type="danger"
-                        size="mini"
-                        v-if="hasPermission('scriptcondition:delete') && scope.row.id !== id"
-                        @click.native.prevent="removescriptcondition(scope.$index)"
-                      >删除</el-button>
-                      <el-button
-                        type="primary"
-                        size="mini"
-                        v-if="hasPermission('dbcondition:delete') && scope.row.id !== id"
-                        @click.native.prevent="showscriptvariablesDialog(scope.$index)"
-                      >提取变量</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </el-tab-pane>
-            </el-tabs>
+                              <el-form-item label="数据库组件：" prop="assemblename"  >
+                                <el-select clearable v-model="searchdbassert.assemblename" filterable placeholder="数据库组件" style="width:100%">
+                                  <el-option label="请选择" value="''" style="display: none" />
+                                  <div v-for="(macname, index) in enviroment_assembleList" :key="index">
+                                    <el-option :label="macname.deployunitname" :value="macname.deployunitname" required/>
+                                  </div>
+                                </el-select>
+                              </el-form-item>
+                              <el-form-item>
+                                <el-button type="primary" @click="searchdbassertBy" :loading="btnLoading">查询</el-button>
+                              </el-form-item>
+
+                            </el-form>
+                          </div>
+                          <el-table
+                            ref="assertTable"
+                            :data="dbassertList"
+                            :key="dbassertitemKey"
+                            border
+                            fit
+                            highlight-current-row
+                          >
+                            <el-table-column label="编号" align="center" width="60">
+                              <template slot-scope="scope">
+                                <span v-text="dbassertgetIndex(scope.$index)"></span>
+                              </template>
+                            </el-table-column>
+                            <el-table-column label="环境"  align="center" prop="enviroment" width="150"/>
+                            <el-table-column label="组件"  align="center" prop="assemblename" width="120"/>
+                            <el-table-column  :show-overflow-tooltip="true"   label="查询sql"  align="center" prop="expression" width="300"/>
+                            <el-table-column label="结果条数"  align="center" prop="expectrecordsnums" width="100"/>
+                            <el-table-column label="管理" align="center"  width="230">
+                              <template slot-scope="scope">
+                                <el-button
+                                  type="warning"
+                                  size="mini"
+                                  @click.native.prevent="showUpdateapicasesdbassertDialog(scope.$index)"
+                                >修改
+                                </el-button>
+                                <el-button
+                                  type="danger"
+                                  size="mini"
+                                  @click.native.prevent="removeapicasesdbassert(scope.$index)"
+                                >删除
+                                </el-button>
+                                <el-button
+                                  type="primary"
+                                  size="mini"
+                                  @click.native.prevent="showapicasesdbassertvalueDialog(scope.$index)"
+                                >断言值
+                                </el-button>
+                              </template>
+                            </el-table-column>
+
+                          </el-table>
+                          <el-pagination
+                            @size-change="dbasserthandleSizeChange"
+                            @current-change="dbasserthandleCurrentChange"
+                            :current-page="searchdbassert.page"
+                            :page-size="searchdbassert.size"
+                            :total="dbasserttotal"
+                            :page-sizes="[10, 20, 30, 40]"
+                            layout="total, sizes, prev, pager, next, jumper"
+                          ></el-pagination>
+                        </template>
+                      </el-tab-pane>
+                    </el-tabs>
+                  </template>
+                </el-tab-pane>
+                <el-tab-pane label="前置条件" name="xxx1">
+                  <div class="filter-container">
+                    <el-form :inline="true">
+                      <el-form-item>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          icon="el-icon-plus"
+                          v-if="hasPermission('testscene:scenecasecondition')"
+                          @click.native.prevent="ShowAddcasecaseconditionDialog"
+                        >添加前置接口</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          icon="el-icon-plus"
+                          v-if="hasPermission('testscene:scenecasecondition')"
+                          @click.native.prevent="AddcasedbconditionDialog"
+                        >添加前置数据库</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          icon="el-icon-plus"
+                          v-if="hasPermission('testscene:scenecasecondition')"
+                          @click.native.prevent="showAddSceneCasedelayconditionDialog"
+                        >添加前置延时</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          icon="el-icon-plus"
+                          v-if="hasPermission('testscene:scenecasecondition')"
+                          @click.native.prevent="showAddscriptDialog"
+                        >添加前置脚本</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          v-if="hasPermission('testscene:scenecasecondition')"
+                          @click.native.prevent="showdebugconditionorderDialog"
+                        >设置前置条件顺序</el-button>
+                      </el-form-item>
+                    </el-form>
+                  </div>
+
+                  1.接口前置条件：
+                  <el-table
+                    :data="apiconditioncaseList"
+                    border
+                    fit
+                    highlight-current-row
+                  >
+                    <el-table-column label="编号" align="center" width="45">
+                      <template slot-scope="scope">
+                        <span v-text="apiconditioncaseIndex(scope.$index)"></span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="前置条件名" :show-overflow-tooltip="true"  align="center" prop="subconditionname" width="110"/>
+                    <el-table-column label="前置所属" :show-overflow-tooltip="true"  align="center" prop="conditionname" width="110"/>
+                    <el-table-column label="前置接口" :show-overflow-tooltip="true"  align="center" prop="casename" width="110"/>
+                    <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+                    </el-table-column>
+                    <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="管理" align="center"
+                                     v-if="hasPermission('testscene:caseupdateapicondition')  || hasPermission('testscene:casedeleteapicondition')">
+                      <template slot-scope="scope">
+                        <el-button
+                          type="warning"
+                          size="mini"
+                          v-if="hasPermission('testscene:caseupdateapicondition') && scope.row.id !== id"
+                          @click.native.prevent="showUpdateapiconditionDialog(scope.$index)"
+                        >修改</el-button>
+                        <el-button
+                          type="danger"
+                          size="mini"
+                          v-if="hasPermission('testscene:casedeleteapicondition') && scope.row.id !== id"
+                          @click.native.prevent="removecaseapicondition(scope.$index)"
+                        >删除</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          v-if="hasPermission('apicases:params') && scope.row.id !== id"
+                          @click.native.prevent="showCaseVariablesforConditionDialog(scope.$index)"
+                        >提取变量
+                        </el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  2.延时前置条件：
+                  <el-table
+                    :data="delayconditionList"
+                    :key="itemKey"
+                    border
+                    fit
+                    highlight-current-row
+                  >
+                    <el-table-column label="编号" align="center" width="60">
+                      <template slot-scope="scope">
+                        <span v-text="delaycasegetIndex(scope.$index)"></span>
+                      </template>
+                    </el-table-column>
+
+                    <el-table-column label="前置条件名" align="center" prop="subconditionname" width="110"/>
+                    <el-table-column label="前置所属" align="center" prop="conditionname" width="110"/>
+                    <el-table-column label="等待时间(秒)" align="center" prop="delaytime" width="110">
+                    </el-table-column>
+                    <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+                    </el-table-column>
+                    <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="管理" align="center"
+                                     v-if="hasPermission('delaycondition:update')  || hasPermission('delaycondition:delete')">
+                      <template slot-scope="scope">
+                        <el-button
+                          type="warning"
+                          size="mini"
+                          v-if="hasPermission('delaycondition:update') && scope.row.id !== id"
+                          @click.native.prevent="showUpdatedelayconditionDialog(scope.$index)"
+                        >修改</el-button>
+                        <el-button
+                          type="danger"
+                          size="mini"
+                          v-if="hasPermission('delaycondition:delete') && scope.row.id !== id"
+                          @click.native.prevent="removedelaycondition(scope.$index)"
+                        >删除</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  3.数据库前置条件：
+                  <el-table
+                    :data="dbconditioncaseList"
+                    table-layout='auto'
+                    class="tableAuto"
+                    border
+                    fit
+                    highlight-current-row
+                  >
+                    <el-table-column label="编号" align="center" width="50">
+                      <template slot-scope="scope">
+                        <span v-text="dbconditioncaseIndex(scope.$index)"></span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="前置条件名" :show-overflow-tooltip="true" align="center" prop="subconditionname" width="100"/>
+                    <el-table-column label="前置所属" :show-overflow-tooltip="true" align="center" prop="conditionname" width="110"/>
+                    <el-table-column label="环境" align="center" prop="enviromentname" width="100"/>
+                    <el-table-column label="组件名" align="center" prop="assemblename" width="100"/>
+                    <el-table-column label="Sql类型" align="center" prop="dbtype" width="70"/>
+                    <el-table-column label="Sql内容" align="center" prop="dbcontent" width="80">
+                      <template slot-scope="scope">
+                        <el-popover trigger="hover" placement="top">
+                          <p>{{ scope.row.dbcontent }}</p>
+                          <div slot="reference" class="name-wrapper">
+                            <el-tag size="medium">...</el-tag>
+                          </div>
+                        </el-popover>
+                      </template>
+                    </el-table-column>>
+                    <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="120">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+                    </el-table-column>
+                    <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="120">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
+                      </template>
+                    </el-table-column>
+
+                    <el-table-column label="管理" align="center"  width="250"
+                                     v-if="hasPermission('dbcondition:update')  || hasPermission('dbcondition:delete')">
+                      <template slot-scope="scope">
+                        <el-button
+                          type="warning"
+                          size="mini"
+                          v-if="hasPermission('dbcondition:update') && scope.row.id !== id"
+                          @click.native.prevent="showUpdatedbconditionDialog(scope.$index)"
+                        >修改</el-button>
+                        <el-button
+                          type="danger"
+                          size="mini"
+                          v-if="hasPermission('dbcondition:delete') && scope.row.id !== id"
+                          @click.native.prevent="removedbcondition(scope.$index)"
+                        >删除</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          v-if="hasPermission('dbvariables:delete') && scope.row.id !== id"
+                          @click.native.prevent="showdbvariablesDialog(scope.$index)"
+                        >提取变量</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  4.脚本前置条件
+                  <el-table
+                    :data="scriptconditionList"
+                    border
+                    fit
+                    highlight-current-row
+                  >
+                    <el-table-column label="编号" align="center" width="60">
+                      <template slot-scope="scope">
+                        <span v-text="scriptcasegetIndex(scope.$index)"></span>
+                      </template>
+                    </el-table-column>
+
+                    <el-table-column label="前置条件名" :show-overflow-tooltip="true" align="center" prop="subconditionname" width="110"/>
+                    <el-table-column label="前置所属" :show-overflow-tooltip="true" align="center" prop="conditionname" width="110"/>
+                    <el-table-column label="脚本" align="center" prop="script" width="110">
+                      <template slot-scope="scope">
+                        <el-popover trigger="hover" placement="top">
+                          <p>{{ scope.row.script }}</p>
+                          <div slot="reference" class="name-wrapper">
+                            <el-tag size="medium">...</el-tag>
+                          </div>
+                        </el-popover>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作人" align="center" prop="creator" width="70"/>
+                    <el-table-column label="创建时间" :show-overflow-tooltip="true" align="center" prop="createTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+                    </el-table-column>
+                    <el-table-column label="最后修改时间" :show-overflow-tooltip="true" align="center" prop="lastmodifyTime" width="110">
+                      <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}
+                      </template>
+                    </el-table-column>
+
+                    <el-table-column label="管理" width="250" align="center"
+                                     v-if="hasPermission('scriptcondition:update')  || hasPermission('scriptcondition:delete')">
+                      <template slot-scope="scope">
+                        <el-button
+                          type="warning"
+                          size="mini"
+                          v-if="hasPermission('scriptcondition:update') && scope.row.id !== id"
+                          @click.native.prevent="showUpdatescriptconditionDialog(scope.$index)"
+                        >修改</el-button>
+                        <el-button
+                          type="danger"
+                          size="mini"
+                          v-if="hasPermission('scriptcondition:delete') && scope.row.id !== id"
+                          @click.native.prevent="removescriptcondition(scope.$index)"
+                        >删除</el-button>
+                        <el-button
+                          type="primary"
+                          size="mini"
+                          v-if="hasPermission('dbcondition:delete') && scope.row.id !== id"
+                          @click.native.prevent="showscriptvariablesDialog(scope.$index)"
+                        >提取变量</el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </el-tab-pane>
+              </el-tabs>
             </el-form>
           </el-form>
         </div>
@@ -2529,113 +2550,112 @@
             <el-button type="primary" @click="searchcaseReportBy" :loading="btnLoading">查询</el-button>
           </el-form-item>
         </el-form>
-          <el-table
-            height="280px"
-            :data="apireportList"
-            :key="itemKey"
-            border
-            fit
-            highlight-current-row
-          >
-            <el-table-column label="编号" align="center" width="50">
-              <template slot-scope="scope">
-                <span v-text="debuggetIndex(scope.$index)"></span>
-              </template>
-            </el-table-column>
-            <el-table-column :show-overflow-tooltip="true"  label="调试批次" align="center" prop="batchname" width="210"/>
-            <el-table-column label="测试场景" align="center" prop="scenename" width="80"/>
-            <el-table-column label="用例名" align="center" prop="casename" width="120"/>
-<!--            <el-table-column label="API" align="center" prop="apiname" width="80"/>-->
-            <el-table-column label="请求方式" align="center" prop="requestmethod" width="80"/>
+        <el-table
+          height="280px"
+          :data="apireportList"
+          :key="itemKey"
+          border
+          fit
+          highlight-current-row
+        >
+          <el-table-column label="编号" align="center" width="50">
+            <template slot-scope="scope">
+              <span v-text="debuggetIndex(scope.$index)"></span>
+            </template>
+          </el-table-column>
+          <el-table-column :show-overflow-tooltip="true"  label="测试场景" align="center" prop="scenename" width="120"/>
+          <el-table-column :show-overflow-tooltip="true"  label="用例名" align="center" prop="casename" width="100"/>
+          <el-table-column :show-overflow-tooltip="true"  label="调试批次" align="center" prop="batchname" width="210"/>
+          <!--            <el-table-column label="API" align="center" prop="apiname" width="80"/>-->
+          <el-table-column label="请求方式" align="center" prop="requestmethod" width="80"/>
 
-<!--            <el-table-column label="状态" align="center" prop="status" width="50">-->
-<!--              <template slot-scope="scope">-->
-<!--                <span v-if="scope.row.status === '失败'" style="color:red">{{ scope.row.status }}</span>-->
-<!--                <span v-else style="color: #37B328">{{ scope.row.status }}</span>-->
-<!--              </template>-->
-<!--            </el-table-column>-->
-<!--            <el-table-column label="微服务" align="center" prop="deployunitname" width="120"/>-->
+          <!--            <el-table-column label="状态" align="center" prop="status" width="50">-->
+          <!--              <template slot-scope="scope">-->
+          <!--                <span v-if="scope.row.status === '失败'" style="color:red">{{ scope.row.status }}</span>-->
+          <!--                <span v-else style="color: #37B328">{{ scope.row.status }}</span>-->
+          <!--              </template>-->
+          <!--            </el-table-column>-->
+          <!--            <el-table-column label="微服务" align="center" prop="deployunitname" width="120"/>-->
 
 
-            <el-table-column :show-overflow-tooltip="true"  label="请求地址" align="center" prop="url" width="190">
-            </el-table-column>
+          <el-table-column :show-overflow-tooltip="true"  label="请求地址" align="center" prop="url" width="190">
+          </el-table-column>
 
-            <el-table-column label="请求头" align="center" prop="requestheader" width="80">
-              <template slot-scope="scope">
-                <el-popover trigger="hover" placement="top">
-                  <p>{{ scope.row.requestheader }}</p>
-                  <div slot="reference" class="name-wrapper">
-                    <el-tag size="medium">...</el-tag>
-                  </div>
-                </el-popover>
-              </template>
-            </el-table-column>
+          <el-table-column label="请求头" align="center" prop="requestheader" width="80">
+            <template slot-scope="scope">
+              <el-popover trigger="hover" placement="top">
+                <p>{{ scope.row.requestheader }}</p>
+                <div slot="reference" class="name-wrapper">
+                  <el-tag size="medium">...</el-tag>
+                </div>
+              </el-popover>
+            </template>
+          </el-table-column>
 
-            <el-table-column label="请求数据" align="center" prop="requestdatas" width="80">
-              <template slot-scope="scope">
-                <el-popover trigger="hover" placement="top-start">
-                  <p>{{ scope.row.requestdatas }}</p>
-                  <div slot="reference" class="name-wrapper">
-                    <el-tag size="medium">...</el-tag>
-                  </div>
-                </el-popover>
-              </template>
-            </el-table-column>
+          <el-table-column label="请求数据" align="center" prop="requestdatas" width="80">
+            <template slot-scope="scope">
+              <el-popover trigger="hover" placement="top-start">
+                <p>{{ scope.row.requestdatas }}</p>
+                <div slot="reference" class="name-wrapper">
+                  <el-tag size="medium">...</el-tag>
+                </div>
+              </el-popover>
+            </template>
+          </el-table-column>
 
-            <el-table-column label="响应" align="center" prop="respone" width="80">
-              <template slot-scope="scope">
-                <el-popover trigger="hover" placement="top">
-                  <p>{{ scope.row.respone }}</p>
-                  <div slot="reference" class="name-wrapper">
-                    <el-tag size="medium">...</el-tag>
-                  </div>
-                </el-popover>
-              </template>
-            </el-table-column>
+          <el-table-column label="响应" align="center" prop="respone" width="80">
+            <template slot-scope="scope">
+              <el-popover trigger="hover" placement="top">
+                <p>{{ scope.row.respone }}</p>
+                <div slot="reference" class="name-wrapper">
+                  <el-tag size="medium">...</el-tag>
+                </div>
+              </el-popover>
+            </template>
+          </el-table-column>
 
-            <el-table-column label="断言" align="center" prop="expect" width="80">
-              <template slot-scope="scope">
-                <el-popover trigger="hover" placement="top">
-                  <p>{{ scope.row.expect }}</p>
-                  <div slot="reference" class="name-wrapper">
-                    <el-tag size="medium">...</el-tag>
-                  </div>
-                </el-popover>
-              </template>
-            </el-table-column>
+          <el-table-column label="断言" align="center" prop="expect" width="80">
+            <template slot-scope="scope">
+              <el-popover trigger="hover" placement="top">
+                <p>{{ scope.row.expect }}</p>
+                <div slot="reference" class="name-wrapper">
+                  <el-tag size="medium">...</el-tag>
+                </div>
+              </el-popover>
+            </template>
+          </el-table-column>
 
-<!--            <el-table-column label="断言结果" align="center" prop="assertvalue" width="80">-->
-<!--              <template slot-scope="scope">-->
-<!--                <el-popover trigger="hover" placement="top">-->
-<!--                  <p>{{ scope.row.assertvalue }}</p>-->
-<!--                  <div slot="reference" class="name-wrapper">-->
-<!--                    <el-tag size="medium" >...</el-tag>-->
-<!--                  </div>-->
-<!--                </el-popover>-->
-<!--              </template>-->
-<!--            </el-table-column>-->
+          <!--            <el-table-column label="断言结果" align="center" prop="assertvalue" width="80">-->
+          <!--              <template slot-scope="scope">-->
+          <!--                <el-popover trigger="hover" placement="top">-->
+          <!--                  <p>{{ scope.row.assertvalue }}</p>-->
+          <!--                  <div slot="reference" class="name-wrapper">-->
+          <!--                    <el-tag size="medium" >...</el-tag>-->
+          <!--                  </div>-->
+          <!--                </el-popover>-->
+          <!--              </template>-->
+          <!--            </el-table-column>-->
 
-            <el-table-column label="运行时间(ms)" align="center" prop="runtime" width="100"/>
+          <el-table-column label="运行时间(ms)" align="center" prop="runtime" width="100"/>
 
-<!--            <el-table-column label="异常信息" align="center" prop="errorinfo" width="80">-->
-<!--              <template slot-scope="scope">-->
-<!--                <el-popover trigger="hover" placement="top">-->
-<!--                  <p>{{ scope.row.errorinfo }}</p>-->
-<!--                  <div v-if="scope.row.errorinfo !== ''" slot="reference" class="name-wrapper">-->
-<!--                    <el-tag size="medium" style="color:red">异常...</el-tag>-->
-<!--                  </div>-->
-<!--                  <div v-if="scope.row.errorinfo === ''" slot="reference" class="name-wrapper">-->
-<!--                    <el-tag size="medium" style="color:green">...</el-tag>-->
-<!--                  </div>-->
-<!--                </el-popover>-->
-<!--              </template>-->
-<!--            </el-table-column>-->
+          <!--            <el-table-column label="异常信息" align="center" prop="errorinfo" width="80">-->
+          <!--              <template slot-scope="scope">-->
+          <!--                <el-popover trigger="hover" placement="top">-->
+          <!--                  <p>{{ scope.row.errorinfo }}</p>-->
+          <!--                  <div v-if="scope.row.errorinfo !== ''" slot="reference" class="name-wrapper">-->
+          <!--                    <el-tag size="medium" style="color:red">异常...</el-tag>-->
+          <!--                  </div>-->
+          <!--                  <div v-if="scope.row.errorinfo === ''" slot="reference" class="name-wrapper">-->
+          <!--                    <el-tag size="medium" style="color:green">...</el-tag>-->
+          <!--                  </div>-->
+          <!--                </el-popover>-->
+          <!--              </template>-->
+          <!--            </el-table-column>-->
 
-            <el-table-column label="创建时间" align="center" prop="createTime" width="150">
-              <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
-            </el-table-column>
-          </el-table>
-
+          <el-table-column label="创建时间" align="center" prop="createTime" width="150">
+            <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+          </el-table-column>
+        </el-table>
         <el-pagination
           @size-change="debughandleSizeChange"
           @current-change="debughandleCurrentChange"
@@ -3131,6 +3151,7 @@ import { addapicasesdbassert, searchdbassert as searchdbassert, removeapicasesdb
 import { searchdbassertvalue, addapicasesdbassertvalue, updateapicasesdbassertvalue, removeapicasesdbassertvalue } from '@/api/assets/apicasesdbassertvalue'
 import { getdatabydiccodeList as getdatabydiccodeList } from '@/api/system/dictionary'
 import { search as searchtestsceneperformance, addtestsceneperformance, updatetestsceneperformance, removetestsceneperformance } from '@/api/executecenter/testsceneperformance'
+import { getcasedatabycaseid, updatedubbocasedata } from '@/api/assets/dubboapicasesdata'
 
 export default {
   name: '测试场景',
@@ -3153,6 +3174,9 @@ export default {
   },
   data() {
     return {
+      showhttp: false,
+      showdubbo: false,
+      dubbocasedatasList: [],
       servicetypeQuery: {
         page: 1, // 页码
         size: 10, // 每页数量
@@ -3767,6 +3791,21 @@ export default {
   },
 
   methods: {
+    updatedubbocasedata(datas) {
+      updatedubbocasedata(datas).then(response => {
+      }).catch(res => {
+        this.$message.error('更新Dubbo用例值失败')
+      })
+    },
+    getcasedatabycaseid() {
+      console.log(this.tmpapicases)
+      var casedata = { caseid: this.tmpapicase.caseid }
+      getcasedatabycaseid(casedata).then(response => {
+        this.dubbocasedatasList = response.data.list
+      }).catch(res => {
+        this.$message.error('获取Dubbo参数值失败')
+      })
+    },
     servicetypeselectChanged(e) {
       this.deployunitList = null
       this.searchcase.servicetype = e
@@ -4304,6 +4343,8 @@ export default {
       this.tmptest.casename = node.data.label
       if (node.level === 1) {
         console.log('测试场景')
+        this.showhttp = false
+        this.showdubbo = false
         this.assertList = []
         this.dbassertList = []
         this.searchconditionorder.conditiontype = 'scene'
@@ -4340,22 +4381,32 @@ export default {
         this.tmpapicase.caseid = node.data.id
         this.tmpapicase.casename = node.data.label
         this.tmpapicase.apiid = node.data.apiid
-        this.tmpapicasesbodydata.caseid = node.data.id
-        this.tmpapicasesbodydata.casename = node.data.label
-        this.getheaderdatabycaseidandtype()
-        this.getparamdatabycaseidandtype()
-        await this.getapi()
-        this.getbodytextdatabycaseidandtype()
-        if (this.tmpapi.requestcontenttype === 'Form表单') {
-          this.BodyParamDataVisible = true
-          this.BodyDataVisible = false
-          // 获取Body参数数据
-          this.getbodydatabycaseidandtype()
-        } else {
-          // 获取body文本数据
-          this.BodyDataVisible = true
-          this.BodyParamDataVisible = false
+        this.tmpapicase.servicetype = node.data.servicetype
+        if (this.tmpapicase.servicetype === 'Http服务') {
+          this.showhttp = true
+          this.showdubbo = false
+          this.tmpapicasesbodydata.caseid = node.data.id
+          this.tmpapicasesbodydata.casename = node.data.label
+          this.getheaderdatabycaseidandtype()
+          this.getparamdatabycaseidandtype()
+          await this.getapi()
           this.getbodytextdatabycaseidandtype()
+          if (this.tmpapi.requestcontenttype === 'Form表单') {
+            this.BodyParamDataVisible = true
+            this.BodyDataVisible = false
+            // 获取Body参数数据
+            this.getbodydatabycaseidandtype()
+          } else {
+            // 获取body文本数据
+            this.BodyDataVisible = true
+            this.BodyParamDataVisible = false
+            this.getbodytextdatabycaseidandtype()
+          }
+        }
+        if (this.tmpapicase.servicetype === 'Dubbo服务') {
+          this.showhttp = false
+          this.showdubbo = true
+          this.getcasedatabycaseid()
         }
         // 获取前置条件
         this.tmpsubconditionid = node.data.caseid
@@ -4794,16 +4845,22 @@ export default {
       })
     },
     async addapicasesdata() {
-      this.updateHeaderpropertydata(this.Headertabledatas)
-      this.updateHeaderpropertydata(this.Paramstabledatas)
-      await this.getapi()
-      if (this.tmpapi.requestcontenttype === 'Form表单') {
-        this.updateHeaderpropertydata(this.Bodytabledatas)
-      } else {
-        this.updateapicasesdata()
+      if (this.tmpapicase.servicetype === 'Http服务') {
+        this.updateHeaderpropertydata(this.Headertabledatas)
+        this.updateHeaderpropertydata(this.Paramstabledatas)
+        await this.getapi()
+        if (this.tmpapi.requestcontenttype === 'Form表单') {
+          this.updateHeaderpropertydata(this.Bodytabledatas)
+        } else {
+          this.updateapicasesdata()
+        }
+        this.$message.success('保存成功')
       }
-      this.$message.success('保存成功')
+      if (this.tmpapicase.servicetype === 'Dubbo服务') {
+        this.updatedubbocasedata(this.dubbocasedatasList)
+      }
       this.casedataialogFormVisible = false
+      this.HttpcasedataialogFormVisible = false
     },
     async addnewapicasesdata() {
       console.log('111111111111111111111111111111')
@@ -4814,13 +4871,18 @@ export default {
         if (this.tmpnode.level !== 2) {
           this.$message.error('请先选择需要保存数据的用例')
         } else {
-          this.updateHeaderpropertydata(this.Headertabledatas)
-          this.updateHeaderpropertydata(this.Paramstabledatas)
-          await this.getapi()
-          if (this.tmpapi.requestcontenttype === 'Form表单') {
-            this.updateHeaderpropertydata(this.Bodytabledatas)
-          } else {
-            this.updateapicasesdata()
+          if (this.tmpapicase.servicetype === 'Http服务') {
+            this.updateHeaderpropertydata(this.Headertabledatas)
+            this.updateHeaderpropertydata(this.Paramstabledatas)
+            await this.getapi()
+            if (this.tmpapi.requestcontenttype === 'Form表单') {
+              this.updateHeaderpropertydata(this.Bodytabledatas)
+            } else {
+              this.updateapicasesdata()
+            }
+          }
+          if (this.tmpapicase.servicetype === 'Dubbo服务') {
+            this.updatedubbocasedata(this.dubbocasedatasList)
           }
           this.$message.success('保存成功')
           this.casedataialogFormVisible = false
@@ -5624,6 +5686,9 @@ export default {
       this.tmpdbcondition.projectid = window.localStorage.getItem('pid')
     },
     async showDebugSceneDialog(index) {
+      this.showdubbo = false
+      this.showhttp = false
+      this.dubbocasedatasList = null
       this.tmpnode = null
       this.getenviromentallList()
       this.debugtotal = 0
