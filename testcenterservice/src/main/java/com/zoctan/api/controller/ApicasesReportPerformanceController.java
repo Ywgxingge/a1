@@ -320,6 +320,7 @@ public class ApicasesReportPerformanceController {
         Long executeplanid = Long.parseLong(param.get("executeplanid").toString());
         String status = param.get("caseststus").toString();
         String batchname = param.get("batchname").toString();
+        String servicetype = param.get("servicetype").toString();
         if(batchname.isEmpty())
         {
             return ResultGenerator.genFailedResult("请选择执行计划");
@@ -329,7 +330,7 @@ public class ApicasesReportPerformanceController {
         if (routeperformancereport != null) {
             String TableName = routeperformancereport.getTablename();
             PageHelper.startPage(page, size);
-            list = this.apicasesReportPerformanceService.finddynamicresultbystatus(executeplanid, batchname, TableName, status);
+            list = this.apicasesReportPerformanceService.finddynamicresultbystatus(executeplanid, batchname, TableName, status,servicetype);
         }
         final PageInfo<ApicasesReportPerformance> pageInfo = new PageInfo<>(list);
         return ResultGenerator.genOkResult(pageInfo);

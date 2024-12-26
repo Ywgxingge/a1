@@ -20,7 +20,7 @@ public interface ApicasesReportPerformanceService extends Service<ApicasesReport
      */
     List<ApicasesReportPerformance> findApicasereportWithName(final Map<String, Object> params);
     List<ApicasesReportPerformance> finddynamicresult(long planid,String batchname,String tableName,long projectid);
-    List<ApicasesReportPerformance> finddynamicresultbystatus(long planid,String batchname,String tableName,String status);
+    List<ApicasesReportPerformance> finddynamicresultbystatus(long planid,String batchname,String tableName,String status,String servicetype);
     List<ApicasesReportPerformance> listallresult();
 
 }

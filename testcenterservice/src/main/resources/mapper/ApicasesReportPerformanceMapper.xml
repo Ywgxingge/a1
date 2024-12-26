@@ -61,8 +61,13 @@
 
   <select id="finddynamicresultbystatus" resultMap="BaseResultMap">
     SELECT b.casename,b.apiname,a.status,a.url,a.requestmethod,a.batchname,b.deployunitname,a.respone,a.assertvalue,a.runtime,a.expect,a.errorinfo,a.create_time,a.requestheader,a.requestdatas
-    FROM ${tableName}  a inner join apicases b on a.caseid=b.id where a.testplanid =#{testplanid} and  a.batchname =#{batchname}
-    and status =#{status}
+    FROM ${tableName}  a inner join apicases b on a.caseid=b.id
+    <where>
+      <if test="status != null  and status != ''"> a.status =#{status}</if>
+    </where>
+    and a.testplanid =#{testplanid}
+    and b.servicetype =#{servicetype}
+    and  a.batchname =#{batchname}
     order by a.lastmodify_time  DESC
   </select>
 

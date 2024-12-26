@@ -50,6 +50,7 @@
       <if test="status != null  and status != ''">and a.status =#{status}</if>
       <if test="casename != null  and casename != ''">and b.casename =#{casename}</if>
       <if test="scenename != null  and scenename != ''">and a.scenename =#{scenename}</if>
+      and b.servicetype =#{servicetype}
       and a.projectid =#{projectid}
     </where>
   </select>

@@ -213,7 +213,7 @@
           ></el-pagination>
         </template>
       </el-tab-pane>
-      <el-tab-pane label="用例执行报告" name="four">
+      <el-tab-pane label="Http用例执行报告" name="four">
         <div class="filter-container">
           <el-form :inline="true">
           <el-form-item label="状态:" prop="testplanname" >
@@ -360,60 +360,136 @@
           ></el-pagination>
         </template>
       </el-tab-pane>
-<!--      <el-tab-pane label="异常用例" name="three">-->
-<!--        <template>-->
-<!--          <el-table-->
-<!--            :data="dispatchdata"-->
-<!--            :key="itemKey"-->
-<!--            v-loading.body="listLoading"-->
-<!--            element-loading-text="loading"-->
-<!--            border-->
-<!--            fit-->
-<!--            highlight-current-row-->
-<!--          >-->
-<!--            <el-table-column label="编号" align="center" width="60">-->
-<!--              <template slot-scope="scope">-->
-<!--                <span v-text="dispatchgetIndex(scope.$index)"></span>-->
-<!--              </template>-->
-<!--            </el-table-column>-->
-<!--            <el-table-column label="执行机" align="center" prop="slavername" width="150"/>-->
-<!--            <el-table-column label="测试集合" align="center" prop="execplanname" width="150"/>-->
-<!--            <el-table-column label="执行计划" align="center" prop="batchname" width="150"/>-->
-<!--            <el-table-column label="执行用例" align="center" prop="testcasename" width="150"/>-->
-<!--            <el-table-column label="状态" align="center" prop="status" width="100"/>-->
-<!--            <el-table-column label="备注" align="center" prop="memo" width="150">-->
-<!--              <template slot-scope="scope">-->
-<!--                <span v-if="scope.row.memo !== ''" style="color:red">{{ scope.row.memo }}</span>-->
-<!--              </template>-->
-<!--            </el-table-column>>-->
+      <el-tab-pane label="Dubbo用例执行报告" name="five">
+        <div class="filter-container">
+          <el-form :inline="true">
+            <el-form-item label="状态:" prop="testplanname" >
+              <el-select v-model="searchdubbo.caseststus" style="width:100%" placeholder="值类型">
+                <el-option label="成功" value="成功"></el-option>
+                <el-option label="失败" value="失败"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-input clearable maxlength="40" v-model="searchdubbo.scenename" @keyup.enter.native="searchcaseReportBy" placeholder="场景名"></el-input>
+            </el-form-item>
+            <el-form-item>
+              <el-input clearable maxlength="40" v-model="searchdubbo.casename" @keyup.enter.native="searchcaseReportBy" placeholder="用例名"></el-input>
+            </el-form-item>
 
+            <el-form-item>
+              <el-button type="primary" @click="searchdubbocaseReportBy" :loading="btnLoading">查询</el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+        <template>
+          <el-table
+            :data="dubboapireportList"
+            :key="itemKey"
+            v-loading.body="listLoading"
+            element-loading-text="loading"
+            border
+            fit
+            highlight-current-row
+          >
+            <el-table-column label="编号" align="center" width="50">
+              <template slot-scope="scope">
+                <span v-text="dubbogetIndex(scope.$index)"></span>
+              </template>
+            </el-table-column>
+            <el-table-column :show-overflow-tooltip="true"  label="执行计划" align="center" prop="batchname" width="150"/>
+            <el-table-column :show-overflow-tooltip="true"  label="测试场景" align="center" prop="scenename" width="150"/>
+            <el-table-column :show-overflow-tooltip="true"  label="用例名" align="center" prop="casename" width="150"/>
+            <el-table-column :show-overflow-tooltip="true"  label="API" align="center" prop="apiname" width="150"/>
+            <el-table-column label="状态" align="center" prop="status" width="70">
+              <template slot-scope="scope">
+                <span v-if="scope.row.status === '失败'" style="color:red">{{ scope.row.status }}</span>
+                <span v-else style="color: #37B328">{{ scope.row.status }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="微服务" align="center" prop="deployunitname" width="150"/>
 
-<!--            <el-table-column label="创建时间" align="center" prop="createTime" width="140">-->
-<!--              <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>-->
-<!--            </el-table-column>-->
-<!--            <el-table-column label="最后修改时间" align="center" prop="lastmodifyTime" width="140">-->
-<!--              <template slot-scope="scope">{{ unix2CurrentTime(scope.row.lastmodifyTime) }}-->
-<!--              </template>-->
-<!--            </el-table-column>-->
-<!--          </el-table>-->
-<!--          <el-pagination-->
-<!--            @size-change="dispatchhandleSizeChange"-->
-<!--            @current-change="dispatchhandleCurrentChange"-->
-<!--            :current-page="tmpdispatchquery.page"-->
-<!--            :page-size="tmpdispatchquery.size"-->
-<!--            :total="dispatchtotal"-->
-<!--            :page-sizes="[10, 20, 30, 40]"-->
-<!--            layout="total, sizes, prev, pager, next, jumper"-->
-<!--          ></el-pagination>-->
-<!--        </template>-->
-<!--      </el-tab-pane>-->
+            <el-table-column label="请求数据" align="center" prop="requestdatas" width="100">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top-start">
+                  <p>{{ scope.row.requestdatas }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="响应" align="center" prop="respone" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.respone }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="断言" align="center" prop="expect" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.expect }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="断言结果" align="center" prop="assertvalue" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.assertvalue }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium" >...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="运行时间(ms)" align="center" prop="runtime" width="100"/>
+            <el-table-column label="异常信息" align="center" prop="errorinfo" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.errorinfo }}</p>
+                  <div v-if="scope.row.errorinfo !== ''" slot="reference" class="name-wrapper">
+                    <el-tag size="medium" style="color:red">异常...</el-tag>
+                  </div>
+                  <div v-if="scope.row.errorinfo === ''" slot="reference" class="name-wrapper">
+                    <el-tag size="medium" style="color:green">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column  :show-overflow-tooltip="true"  label="创建时间" align="center" prop="createTime" width="300">
+              <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+            </el-table-column>
+          </el-table>
+          <el-pagination
+            @size-change="dubbohandleSizeChange"
+            @current-change="dubbohandleCurrentChange"
+            :current-page="searchdubbo.page"
+            :page-size="searchdubbo.size"
+            :total="dubbototal"
+            :page-sizes="[10, 20, 30, 40]"
+            layout="total, sizes, prev, pager, next, jumper"
+          ></el-pagination>
+        </template>
+      </el-tab-pane>
+
     </el-tabs>
   </div>
 </template>
 
 <script>
   import { getDispatchWithstatus } from '@/api/dispatch/dispatch'
-  import { search as search, getfunctioncasestatics as getfunctioncasestatics, getfunctionconditionstatics as getfunctionconditionstatics, getfunctionCaseSandF as getfunctionCaseSandF, findApicasereportWithNameandStatus as findApicasereportWithNameandStatus } from '@/api/reportcenter/apireport'
+  import { getfunctioncasestatics as getfunctioncasestatics, getfunctionconditionstatics as getfunctionconditionstatics, getfunctionCaseSandF as getfunctionCaseSandF, findApicasereportWithNameandStatus as findApicasereportWithNameandStatus } from '@/api/reportcenter/apireport'
   import { findconditionreport } from '@/api/reportcenter/testconditionreport'
   import { getbatchbyplan as getbatchbyplan } from '@/api/executecenter/executeplanbatch'
   import { getallexplanbytype as getallexplanbytype } from '@/api/executecenter/executeplan'
@@ -458,6 +534,7 @@
         tmptestplanname: '',
         tmptestplanid: null,
         tmpbatchname: null,
+        dubboapireportList: [], // api报告列表
         apireportList: [], // api报告列表
         apiList: [], // api列表
         planbatchList: [], // 执行计划列表
@@ -470,6 +547,7 @@
           diccode: 'httpvisittype' // 获取字典表入参
         },
         total: 0, // 数据总数
+        dubbototal: 0, // 数据总数
         conditiontotal: 0, // 条件报告总数
         dispatchtotal: 0, // 调度总数
         listQuery: {
@@ -512,6 +590,20 @@
           caseststus: '',
           scenename: '',
           casename: '',
+          projectid: '',
+          servicetype: ''
+        },
+        searchdubbo: {
+          page: 1,
+          size: 10,
+          testplanname: '',
+          executeplanid: '',
+          batchid: '',
+          batchname: '',
+          caseststus: '',
+          scenename: '',
+          casename: '',
+          servicetype: '',
           projectid: ''
         },
         tmpconditionquery: {
@@ -551,6 +643,7 @@
       this.search.projectid = window.localStorage.getItem('pid')
       this.tmpexecplantype.projectid = window.localStorage.getItem('pid')
       this.tmpquery.projectid = window.localStorage.getItem('pid')
+      this.searchdubbo.projectid = window.localStorage.getItem('pid')
       this.getexecplanList()
     },
 
@@ -618,16 +711,16 @@
         myChart.setOption(option)
       },
       getapireportList() {
-        this.$refs.tmpquery.validate(valid => {
-          if (valid) {
-            search(this.tmpquery).then(response => {
-              this.apireportList = response.data.list
-              this.total = response.data.total
-            }).catch(res => {
-              this.$message.error('加载api报告列表失败')
-            })
-          }
-        })
+        // this.$refs.tmpquery.validate(valid => {
+        //   if (valid) {
+        //     search(this.tmpquery).then(response => {
+        //       this.apireportList = response.data.list
+        //       this.total = response.data.total
+        //     }).catch(res => {
+        //       this.$message.error('加载api报告列表失败')
+        //     })
+        //   }
+        // })
       },
 
       findconditionreport() {
@@ -647,10 +740,24 @@
           this.$message.error('加载api报告列表失败')
         })
       },
+      searchdubbocaseReportBy() {
+        this.$refs.tmpquery.validate(valid => {
+          if (valid) {
+            this.searchdubbo.servicetype = 'Dubbo服务'
+            findApicasereportWithNameandStatus(this.searchdubbo).then(response => {
+              this.dubboapireportList = response.data.list
+              this.dubbototal = response.data.total
+            }).catch(res => {
+              this.$message.error('加载用例结果报告列表失败')
+            })
+          }
+        })
+      },
 
       searchcaseReportBy() {
         this.$refs.tmpquery.validate(valid => {
           if (valid) {
+            this.tmpquery.servicetype = 'Http服务'
             findApicasereportWithNameandStatus(this.tmpquery).then(response => {
               this.apireportList = response.data.list
               this.total = response.data.total
@@ -717,6 +824,7 @@
         for (let i = 0; i < this.execplanList.length; i++) {
           if (this.execplanList[i].executeplanname === e) {
             this.tmpquery.executeplanid = this.execplanList[i].id
+            this.searchdubbo.executeplanid = this.execplanList[i].id
             this.tmpconditionquery.executeplanid = this.execplanList[i].id
             this.tmpdispatchquery.executeplanid = this.execplanList[i].id
           }
@@ -733,10 +841,12 @@
         for (let i = 0; i < this.planbatchList.length; i++) {
           if (this.planbatchList[i].batchname === e) {
             this.tmpquery.batchid = this.planbatchList[i].id
+            this.searchdubbo.batchid = this.planbatchList[i].id
             this.tmpconditionquery.batchid = this.planbatchList[i].id
             this.tmpdispatchquery.batchid = this.planbatchList[i].id
             this.tmpdispatchquery.batchname = e
             this.tmpconditionquery.batchname = e
+            this.searchdubbo.batchname = e
           }
         }
       },
@@ -744,7 +854,9 @@
       getIndex(index) {
         return (this.tmpquery.page - 1) * this.tmpquery.size + index + 1
       },
-
+      dubbogetIndex(index) {
+        return (this.searchdubbo.page - 1) * this.searchdubbo.size + index + 1
+      },
       conditiongetIndex(index) {
         return (this.tmpconditionquery.page - 1) * this.tmpconditionquery.size + index + 1
       },
@@ -760,7 +872,11 @@
         this.tmpquery.size = size
         this.getapireportList()
       },
-
+      dubbohandleSizeChange(size) {
+        this.searchdubbo.page = 1
+        this.searchdubbo.size = size
+        this.searchdubbocaseReportBy()
+      },
       conditionhandleSizeChange(size) {
         this.tmpconditionquery.page = 1
         this.tmpconditionquery.size = size
@@ -779,6 +895,10 @@
       handleCurrentChange(page) {
         this.tmpquery.page = page
         this.getapireportList()
+      },
+      dubbohandleCurrentChange(page) {
+        this.searchdubbo.page = page
+        this.searchdubbocaseReportBy()
       },
       conditionhandleCurrentChange(page) {
         this.tmpconditionquery.page = page

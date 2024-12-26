@@ -196,24 +196,23 @@
       </el-tab-pane>
 
 
-      <el-tab-pane label="用例明细报告" name="zero">
+      <el-tab-pane label="Http用例明细报告" name="zero">
         <div class="filter-container">
           <el-form :inline="true">
           <el-form-item label="状态:" prop="testplanname" >
-              <el-select v-model="tmpquery.caseststus" style="width:100%" placeholder="值类型">
+              <el-select v-model="searchhttp.caseststus" style="width:100%" placeholder="值类型">
                 <el-option label="成功" value="成功"></el-option>
                 <el-option label="失败" value="失败"></el-option>
               </el-select>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="searchcaseReportBy" :loading="btnLoading">查询</el-button>
+            <el-button type="primary" @click="searchhttpcaseReportBy" :loading="btnLoading">查询</el-button>
           </el-form-item>
           </el-form>
         </div>
-
         <template>
           <el-table
-            :data="apireportList"
+            :data="httpapireportList"
             :key="itemKey"
             v-loading.body="listLoading"
             element-loading-text="loading"
@@ -223,7 +222,7 @@
           >
             <el-table-column label="编号" align="center" width="50">
               <template slot-scope="scope">
-                <span v-text="getIndex(scope.$index)"></span>
+                <span v-text="httpgetIndex(scope.$index)"></span>
               </template>
             </el-table-column>
             <el-table-column :show-overflow-tooltip="true"   label="执行计划" align="center" prop="batchname" width="120"/>
@@ -262,6 +261,122 @@
                 </el-popover>
               </template>
             </el-table-column>
+
+            <el-table-column label="请求数据" align="center" prop="requestdatas" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top-start">
+                  <p>{{ scope.row.requestdatas }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="响应" align="center" prop="respone" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.respone }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="断言" align="center" prop="expect" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.expect }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="断言结果" align="center" prop="assertvalue" width="80">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.assertvalue }}</p>
+                  <div slot="reference" class="name-wrapper">
+                    <el-tag size="medium" >...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="运行时间(ms)" align="center" prop="runtime" width="100"/>
+            <el-table-column label="异常信息" align="center" prop="errorinfo" width="120">
+              <template slot-scope="scope">
+                <el-popover trigger="hover" placement="top">
+                  <p>{{ scope.row.errorinfo }}</p>
+                  <div v-if="scope.row.errorinfo !== ''" slot="reference" class="name-wrapper">
+                    <el-tag size="medium" style="color:red">异常...</el-tag>
+                  </div>
+                  <div v-if="scope.row.errorinfo === ''" slot="reference" class="name-wrapper">
+                    <el-tag size="medium" style="color:green">...</el-tag>
+                  </div>
+                </el-popover>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="创建时间" align="center" prop="createTime" width="350">
+              <template slot-scope="scope">{{ unix2CurrentTime(scope.row.createTime) }}</template>
+            </el-table-column>
+          </el-table>
+          <el-pagination
+            @size-change="httphandleSizeChange"
+            @current-change="httphandleCurrentChange"
+            :current-page="searchhttp.page"
+            :page-size="searchhttp.size"
+            :total="httptotal"
+            :page-sizes="[10, 20, 30, 40]"
+            layout="total, sizes, prev, pager, next, jumper"
+          ></el-pagination>
+        </template>
+      </el-tab-pane>
+      <el-tab-pane label="Dubbo用例明细报告" name="three">
+        <div class="filter-container">
+          <el-form :inline="true">
+            <el-form-item label="状态:" prop="testplanname" >
+              <el-select v-model="tmpquery.caseststus" style="width:100%" placeholder="值类型">
+                <el-option label="成功" value="成功"></el-option>
+                <el-option label="失败" value="失败"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="searchcaseReportBy" :loading="btnLoading">查询</el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+        <template>
+          <el-table
+            :data="apireportList"
+            :key="itemKey"
+            v-loading.body="listLoading"
+            element-loading-text="loading"
+            border
+            fit
+            highlight-current-row
+          >
+            <el-table-column label="编号" align="center" width="50">
+              <template slot-scope="scope">
+                <span v-text="getIndex(scope.$index)"></span>
+              </template>
+            </el-table-column>
+            <el-table-column :show-overflow-tooltip="true"   label="执行计划" align="center" prop="batchname" width="120"/>
+            <!--            <el-table-column label="测试场景" align="center" prop="scenename" width="80"/>-->
+            <el-table-column :show-overflow-tooltip="true"   label="用例名" align="center" prop="casename" width="120"/>
+            <el-table-column :show-overflow-tooltip="true"   label="API" align="center" prop="apiname" width="120"/>
+
+            <el-table-column label="状态" align="center" prop="status" width="50">
+              <template slot-scope="scope">
+                <span v-if="scope.row.status === '失败'" style="color:red">{{ scope.row.status }}</span>
+                <span v-else style="color: #37B328">{{ scope.row.status }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="微服务" align="center" prop="deployunitname" width="120"/>
 
             <el-table-column label="请求数据" align="center" prop="requestdatas" width="80">
               <template slot-scope="scope">
@@ -446,7 +561,7 @@
 
 <script>
   import { getDispatchWithstatus } from '@/api/dispatch/dispatch'
-  import { search as search, getperformancecasestatics as getperformancecasestatics, findApicasereportWithNameandStatus as findApicasereportWithNameandStatus, getperformanceCaseSandF as getperformanceCaseSandF, getperformanceallstatics as getperformanceallstatics, getperformanceslaverstatics as getperformanceslaverstatics } from '@/api/reportcenter/apiperformancereport'
+  import { getperformancecasestatics as getperformancecasestatics, findApicasereportWithNameandStatus as findApicasereportWithNameandStatus, getperformanceCaseSandF as getperformanceCaseSandF, getperformanceallstatics as getperformanceallstatics, getperformanceslaverstatics as getperformanceslaverstatics } from '@/api/reportcenter/apiperformancereport'
   import { findconditionreport } from '@/api/reportcenter/testconditionreport'
   import { getbatchbyplan as getbatchbyplan } from '@/api/executecenter/executeplanbatch'
   import { getallexplanbytype as getallexplanbytype } from '@/api/executecenter/executeplan'
@@ -492,6 +607,7 @@
         tmptestplanname: '',
         tmptestplanid: null,
         tmpbatchname: null,
+        httpapireportList: [],
         apireportList: [], // api报告列表
         apiList: [], // api列表
         planbatchList: [], // 执行计划列表
@@ -504,6 +620,7 @@
           diccode: 'httpvisittype' // 获取字典表入参
         },
         total: 0, // 数据总数
+        httptotal: 0,
         conditiontotal: 0, // 条件报告总数
         dispatchtotal: 0, // 调度总数
         listQuery: {
@@ -544,7 +661,8 @@
           batchid: '',
           batchname: '',
           caseststus: '',
-          projectid: ''
+          projectid: '',
+          servicetype: ''
         },
         tmpconditionquery: {
           page: 1,
@@ -570,6 +688,15 @@
           testplanname: '',
           testplanid: null,
           batchname: null,
+          projectid: ''
+        },
+        searchhttp: {
+          page: 1,
+          size: 10,
+          testplanname: '',
+          testplanid: null,
+          batchname: null,
+          caseststus: '',
           projectid: ''
         }
       }
@@ -648,16 +775,16 @@
       },
       // 明细报告
       getapireportList() {
-        this.$refs.tmpquery.validate(valid => {
-          if (valid) {
-            search(this.tmpquery).then(response => {
-              this.apireportList = response.data.list
-              this.total = response.data.total
-            }).catch(res => {
-              this.$message.error('加载api报告列表失败')
-            })
-          }
-        })
+        // this.$refs.tmpquery.validate(valid => {
+        //   if (valid) {
+        //     search(this.tmpquery).then(response => {
+        //       this.apireportList = response.data.list
+        //       this.total = response.data.total
+        //     }).catch(res => {
+        //       this.$message.error('加载api报告列表失败')
+        //     })
+        //   }
+        // })
       },
 
       findconditionreport() {
@@ -694,9 +821,24 @@
         })
       },
 
+      searchhttpcaseReportBy() {
+        this.$refs.tmpquery.validate(valid => {
+          if (valid) {
+            this.tmpquery.servicetype = 'Http服务'
+            findApicasereportWithNameandStatus(this.searchhttp).then(response => {
+              this.httpapireportList = response.data.list
+              this.total = response.data.total
+            }).catch(res => {
+              this.$message.error('加载用例结果报告列表失败')
+            })
+          }
+        })
+      },
+
       searchcaseReportBy() {
         this.$refs.tmpquery.validate(valid => {
           if (valid) {
+            this.tmpquery.servicetype = 'Dubbo服务'
             findApicasereportWithNameandStatus(this.tmpquery).then(response => {
               this.apireportList = response.data.list
               this.total = response.data.total
@@ -794,7 +936,9 @@
       getIndex(index) {
         return (this.tmpquery.page - 1) * this.tmpquery.size + index + 1
       },
-
+      httpgetIndex(index) {
+        return (this.searchhttp.page - 1) * this.searchhttp.size + index + 1
+      },
       conditiongetIndex(index) {
         return (this.tmpconditionquery.page - 1) * this.tmpconditionquery.size + index + 1
       },
@@ -808,7 +952,13 @@
       handleSizeChange(size) {
         this.tmpquery.page = 1
         this.tmpquery.size = size
-        this.getapireportList()
+        this.searchcaseReportBy()
+      },
+
+      httphandleSizeChange(size) {
+        this.searchhttp.page = 1
+        this.searchhttp.size = size
+        this.searchhttpcaseReportBy()
       },
 
       conditionhandleSizeChange(size) {
@@ -829,6 +979,10 @@
       handleCurrentChange(page) {
         this.tmpquery.page = page
         this.getapireportList()
+      },
+      httphandleCurrentChange(page) {
+        this.searchhttp.page = page
+        this.searchhttpcaseReportBy()
       },
       conditionhandleCurrentChange(page) {
         this.tmpconditionquery.page = page

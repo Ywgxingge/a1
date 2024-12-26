@@ -118,9 +118,10 @@ public class ApicasesReportController {
         String batchname = param.get("batchname").toString();
         String scenename = param.get("scenename").toString();
         String casename = param.get("casename").toString();
+        String servicetype = param.get("servicetype").toString();
         Long projectid = Long.parseLong(param.get("projectid").toString());
         PageHelper.startPage(page, size);
-        final List<ApicasesReport> list = this.apicasesReportService.findApicasereportWithNameandStatus(executeplanid, status, batchname, projectid, scenename, casename);
+        final List<ApicasesReport> list = this.apicasesReportService.findApicasereportWithNameandStatus(executeplanid, status, batchname, projectid, scenename, casename,servicetype);
         final PageInfo<ApicasesReport> pageInfo = new PageInfo<>(list);
         return ResultGenerator.genOkResult(pageInfo);
     }
