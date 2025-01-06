@@ -60,7 +60,7 @@
              size="mini"
              v-if="hasPermission('api:add')"
              @click.native.prevent="showExportdubboapiDialog"
-           >注册中心导入API
+           >微服务导入API
           </el-button>
 <!--          <el-button-->
 <!--            type="primary"-->
@@ -328,7 +328,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="注册中心导入" width="800px" :visible.sync="ModelsFormVisible">
+    <el-dialog title="微服务导入" width="800px" :visible.sync="ModelsFormVisible">
       <div class="filter-container">
         <el-form :inline="true">
           <el-form-item  label="微服务名:">
