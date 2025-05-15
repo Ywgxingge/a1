@@ -4519,7 +4519,7 @@ export default {
     showscriptvariablesDialog(index) {
       // 显示新增对话框
       this.scriptVariablesDialogFormVisible = true
-      this.tmpscriptvariables.conditionid = this.scriptconditionList[index].conditionid
+      this.tmpscriptvariables.conditionid = this.scriptconditionList[index].id
       this.searchscriptvariables.conditionid = this.scriptconditionList[index].id
       this.tmpscriptvariables.conditionname = this.scriptconditionList[index].subconditionname
       this.getscriptvariablesList()

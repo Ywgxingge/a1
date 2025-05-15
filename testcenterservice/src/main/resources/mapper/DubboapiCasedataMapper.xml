@@ -21,4 +21,8 @@
     SELECT a.*
     FROM dubboapi_casedata a where a.caseid = #{caseid}
   </select>
+
+  <insert id="deletcasedatabyid">
+    DELETE from dubboapi_casedata where caseid = #{caseid}
+  </insert>
 </mapper>

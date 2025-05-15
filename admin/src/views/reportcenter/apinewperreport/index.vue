@@ -694,7 +694,8 @@
           page: 1,
           size: 10,
           testplanname: '',
-          testplanid: null,
+          servicetype: 'Http服务',
+          executeplanid: null,
           batchname: null,
           caseststus: '',
           projectid: ''
@@ -907,6 +908,7 @@
         for (let i = 0; i < this.execplanList.length; i++) {
           if (this.execplanList[i].executeplanname === e) {
             this.tmpquery.executeplanid = this.execplanList[i].id
+            this.searchhttp.executeplanid = this.execplanList[i].id
             this.tmpconditionquery.executeplanid = this.execplanList[i].id
             this.tmpdispatchquery.executeplanid = this.execplanList[i].id
           }
@@ -928,6 +930,7 @@
             console.log(this.tmpconditionquery.batchid)
             this.tmpdispatchquery.batchid = this.planbatchList[i].id
             this.tmpdispatchquery.batchname = e
+            this.searchhttp.batchname = e
             this.tmpconditionquery.batchname = e
           }
         }

@@ -45,4 +45,9 @@ public class DubboapiCasedataServiceImpl extends AbstractService<DubboapiCasedat
         return dubboapiCasedataMapper.getcasedatabycaseid(params);
     }
 
+    @Override
+    public void deletcasedatabyid(Long caseid) {
+        dubboapiCasedataMapper.deletcasedatabyid(caseid);
+    }
+
 }

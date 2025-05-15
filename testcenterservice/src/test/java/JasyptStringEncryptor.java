@@ -22,11 +22,11 @@ public class JasyptStringEncryptor {
 
   @Test
   public void encode() {
-    final String name = this.stringEncryptor.encrypt("root");
+    final String name = this.stringEncryptor.encrypt("test");
     System.err.println("encryptname = " + name);
 //    System.out.println(this.stringEncryptor.decrypt("k/LqLqGoeBEoMz+MLuB6cg=="));
 
-    final String password = this.stringEncryptor.encrypt("123456");
+    final String password = this.stringEncryptor.encrypt("test");
 //    System.out.println(this.stringEncryptor.decrypt("I6NT3SWbkubdgO2sXBEivg=="));
     System.err.println("encryptpassword = " + password);
   }

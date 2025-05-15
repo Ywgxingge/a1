@@ -902,7 +902,7 @@ public class TestconditionController {
             TestconditionController.log.info("调试脚本报告脚本子条件Source:-============：" + Source);
             Object ScriptResult = dnamicCompilerHelp.CallDynamicScript(Source);
 
-            List<Scriptvariables> scriptvariablesList = scriptvariablesService.getbyconditionid(conditionScript.getConditionid());
+            List<Scriptvariables> scriptvariablesList = scriptvariablesService.getbyconditionid(conditionScript.getId());
 
             for (Scriptvariables scriptvariables : scriptvariablesList) {
                 String scriptvariablesname = scriptvariables.getScriptvariablesname();

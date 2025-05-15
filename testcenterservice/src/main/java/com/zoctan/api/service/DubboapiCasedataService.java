@@ -20,5 +20,6 @@ public interface DubboapiCasedataService extends Service<DubboapiCasedata> {
 
     List<DubboapiCasedata> getcasedatabycaseid(final Map<String, Object> params);
 
+    void deletcasedatabyid(Long caseid);
 
 }

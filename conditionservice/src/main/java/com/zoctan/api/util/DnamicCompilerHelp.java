@@ -7,6 +7,7 @@ import javax.tools.ToolProvider;
 import java.io.StringWriter;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,6 +16,7 @@ public class DnamicCompilerHelp {
 
     public String GetCompeleteClass(String SourceClassScript, Long Caseid) {
         String javaSrc = "import com.zoctan.api.util.MD5;" +
+                "import java.util.Date;" +
                 "import com.zoctan.api.util.AES;" +
                 "import com.zoctan.api.util.Base64;" +
                 "import com.zoctan.api.util.DES;" +

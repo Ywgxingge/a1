@@ -116,17 +116,29 @@ public class ApicasesController {
     private DubboapiService dubboapiService;
 
     @Autowired(required = false)
+    private WsapiService wsapiService;
+
+    @Autowired(required = false)
     private DubboapiCasedataService dubboapiCasedataService;
 
     @Autowired(required = false)
     private DubboapiParamsService dubboapiParamsService;
 
+    @Autowired(required = false)
+    private WsapiParamsService wsapiParamsService;
+
+
+    @Autowired(required = false)
+    private WsapiCasedataService wsapiCasedataService;
+
 
     @Autowired(required = false)
     private EnviromentAssembleService enviromentAssembleService;
 
+
     @Resource
     private AccountRoleService accountRoleService;
+
 
     @PostMapping
     public Result add(@RequestBody Apicases apicases) {
@@ -196,6 +208,26 @@ public class ApicasesController {
                 long casecount = dubboapi.getCasecounts();
                 dubboapi.setCasecounts(casecount + 1);
                 dubboapiService.update(dubboapi);
+            }
+            if (apicases.getServicetype().equals("WebSocket服务")) {
+                Long apiid = apicases.getApiid();
+                Condition con1 = new Condition(WsapiParams.class);
+                con1.createCriteria().andCondition("apiid = " + apiid);
+                List<WsapiParams> WSParamsList = wsapiParamsService.listByCondition(con1);
+                for (WsapiParams wsapiParams : WSParamsList) {
+                    WsapiCasedata wsapiCasedata1 = new WsapiCasedata();
+                    wsapiCasedata1.setId(null);
+                    wsapiCasedata1.setCaseid(apicases.getId());
+                    wsapiCasedata1.setApiparamvalue(wsapiParams.getKeydefaultvalue());
+                    wsapiCasedata1.setMid(apicases.getMid());
+                    wsapiCasedata1.setCasename(apicases.getCasename());
+                    wsapiCasedata1.setMemo(apicases.getMemo());
+                    wsapiCasedataService.save(wsapiCasedata1);
+                }
+                Wsapi wsapi = wsapiService.getById(apiid);
+                long casecount = wsapi.getCasecounts();
+                wsapi.setCasecounts(casecount + 1);
+                wsapiService.update(wsapi);
             }
             return ResultGenerator.genOkResult();
         }
@@ -668,8 +700,7 @@ public class ApicasesController {
 
         Apicases apicases = apicasesService.getById(id);
         apicasesService.deleteById(id);
-        //删除用例值数据
-        apiCasedataService.deletcasedatabyid(id);
+
         //删除用例断言
         Condition caseassertcon = new Condition(ApicasesAssert.class);
         caseassertcon.createCriteria().andCondition("caseid = " + id);
@@ -707,10 +738,31 @@ public class ApicasesController {
         testvariablesCondition.createCriteria().andCondition("caseid = " + id);
         testvariablesService.deleteByCondition(testvariablesCondition);
 
-        Api api = apiService.getById(apicases.getApiid());
-        long casecount = api.getCasecounts();
-        api.setCasecounts(casecount - 1);
-        apiService.updateApi(api);
+        if(apicases.getServicetype().equals("WebSocket服务"))
+        {
+            Wsapi api = wsapiService.getById(apicases.getApiid());
+            long casecount = api.getCasecounts();
+            api.setCasecounts(casecount - 1);
+            wsapiService.updateDic(api);
+            wsapiCasedataService.deletcasedatabyid(id);
+        }
+        if(apicases.getServicetype().equals("Dubbo服务"))
+        {
+            Dubboapi api = dubboapiService.getById(apicases.getApiid());
+            long casecount = api.getCasecounts();
+            api.setCasecounts(casecount - 1);
+            dubboapiService.updateDic(api);
+            dubboapiCasedataService.deletcasedatabyid(id);
+        }
+        if(apicases.getServicetype().equals("Http服务"))
+        {
+            Api api = apiService.getById(apicases.getApiid());
+            long casecount = api.getCasecounts();
+            api.setCasecounts(casecount - 1);
+            apiService.updateApi(api);
+            //删除用例值数据
+            apiCasedataService.deletcasedatabyid(id);
+        }
         return ResultGenerator.genOkResult();
     }
 
@@ -1193,8 +1245,7 @@ public class ApicasesController {
             for (Globalvariables va : globalvariablesList) {
                 GlobalVariablesHashMap.put(va.getKeyname(), va.getKeyvalue());
             }
-            if (apicases.getServicetype().equals("Http服务"))
-            {
+            if (apicases.getServicetype().equals("Http服务")) {
                 ScenecasesDebugReport scenecasesDebugReport = new ScenecasesDebugReport();
                 Long Apiid = apicases.getApiid();
                 Api api = apiService.getBy("id", Apiid);
@@ -1469,7 +1520,7 @@ public class ApicasesController {
                 for (Macdepunit macdepunit : macdepunitList) {
                     long assembleid = macdepunit.getAssembleid();
                     EnviromentAssemble enviromentAssemble = enviromentAssembleService.getById(assembleid);
-                    if (enviromentAssemble.getAssembletype().equals("zookeeper")||enviromentAssemble.getAssembletype().equals("nacos")) {
+                    if (enviromentAssemble.getAssembletype().equals("zookeeper") || enviromentAssemble.getAssembletype().equals("nacos")) {
                         Long MachineID = macdepunit.getMachineid();
                         Machine machine = machineService.getBy("id", MachineID);
                         IP = machine.getIp();
@@ -1490,7 +1541,7 @@ public class ApicasesController {
                     dubboTestResponeData.setDeployunitName(DeployunitName);
                     dubboTestResponeData.setInterfaceService(ModelName);
                     dubboTestResponeData.setVersion(Version);
-                    dubboTestResponeData.setGeneral("微服务："+DeployunitName+"\n"+"Interface: "+ModelName+"\n"+"Version: "+Version+"\n"+"接口: "+dubboapi.getApiname());
+                    dubboTestResponeData.setGeneral("微服务：" + DeployunitName + "\n" + "Interface: " + ModelName + "\n" + "Version: " + Version + "\n" + "接口: " + dubboapi.getApiname());
                     Condition dubbocasedatacon = new Condition(DubboapiCasedata.class);
                     dubbocasedatacon.createCriteria().andCondition("caseid = " + apicases.getId());
                     List<DubboapiCasedata> dubboapiCasedataList = dubboapiCasedataService.listByCondition(dubbocasedatacon);
@@ -1555,43 +1606,36 @@ public class ApicasesController {
                         }
 //                        ParamValue=GetDubboValue(ParamValue,ScriptParamsValuesMap, ParamsValuesMap, RadomHashMap, DBParamsValuesMap, GlobalVariablesHashMap, EnvVariablesHashMap, Long.parseLong(enviromentid), projectid);
                         String ParamType = dubboapiCasedata.getParamstype();
-                        RequestData = RequestData + "参数名："+ParamName + "  --------参数值：" + ParamValue + "  -------参数类型："+ParamType+"\n";
+                        RequestData = RequestData + "参数名：" + ParamName + "  --------参数值：" + ParamValue + "  -------参数类型：" + ParamType + "\n";
                         ParamsValueList.add(ParamValue);
-                        if(ParamType.equals("String"))
-                        {
+                        if (ParamType.equals("String")) {
                             ParamType = "java.lang.String";
                         }
-                        if(ParamType.equals("List"))
-                        {
+                        if (ParamType.equals("List")) {
                             ParamType = "java.util.List";
                         }
-                        if(ParamType.equals("HashMap"))
-                        {
+                        if (ParamType.equals("HashMap")) {
                             ParamType = "java.util.HashMap";
                         }
-                        if(ParamType.equals("Object"))
-                        {
+                        if (ParamType.equals("Object")) {
                             ParamType = ParamName;
                         }
                         ParamsTypeList.add(ParamType);
                     }
                     dubboTestResponeData.setRequestData(RequestData);
                     String[] Arry = ParamsTypeList.toArray(new String[ParamsTypeList.size()]);
-                    Object[] ObArry= ParamsValueList.toArray();
+                    Object[] ObArry = ParamsValueList.toArray();
                     DubboHelp dubboHelp = new DubboHelp();
                     long startTime = System.currentTimeMillis();
                     Object result = null;
                     try {
                         dubboHelp.InitApplication(ModelName);
                         dubboHelp.InitRegister(ConnectStr);
-                        dubboHelp.InitIServicegenericService(DeployunitName,ModelName,Version,Group);
-                        result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version,Group, dubboapi.getApiname(), Arry, ObArry);
-                    }
-                    catch (Exception e)
-                    {
-                        return ResultGenerator.genFailedResult("Dubbo服务异常："+e.getMessage());
-                    }
-                    finally {
+                        dubboHelp.InitIServicegenericService(DeployunitName, ModelName, Version, Group);
+                        result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version, Group, dubboapi.getApiname(), Arry, ObArry);
+                    } catch (Exception e) {
+                        return ResultGenerator.genFailedResult("Dubbo服务异常：" + e.getMessage());
+                    } finally {
                         dubboTestResponeData.setResponeContent(result.toString());
                         long responeTime = System.currentTimeMillis() - startTime;
                         dubboTestResponeData.setResponeTime(responeTime);
@@ -1704,8 +1748,7 @@ public class ApicasesController {
         for (Globalvariables va : globalvariablesList) {
             GlobalVariablesHashMap.put(va.getKeyname(), va.getKeyvalue());
         }
-        if (apicases.getServicetype().equals("Http服务"))
-        {
+        if (apicases.getServicetype().equals("Http服务")) {
             ScenecasesDebugReport scenecasesDebugReport = new ScenecasesDebugReport();
             Long Apiid = apicases.getApiid();
             Api api = apiService.getBy("id", Apiid);
@@ -1987,7 +2030,7 @@ public class ApicasesController {
             for (Macdepunit macdepunit : macdepunitList) {
                 long assembleid = macdepunit.getAssembleid();
                 EnviromentAssemble enviromentAssemble = enviromentAssembleService.getById(assembleid);
-                if (enviromentAssemble.getAssembletype().equals("zookeeper")||enviromentAssemble.getAssembletype().equals("nacos")) {
+                if (enviromentAssemble.getAssembletype().equals("zookeeper") || enviromentAssemble.getAssembletype().equals("nacos")) {
                     Long MachineID = macdepunit.getMachineid();
                     Machine machine = machineService.getBy("id", MachineID);
                     IP = machine.getIp();
@@ -2008,7 +2051,7 @@ public class ApicasesController {
                 dubboTestResponeData.setDeployunitName(DeployunitName);
                 dubboTestResponeData.setInterfaceService(ModelName);
                 dubboTestResponeData.setVersion(Version);
-                dubboTestResponeData.setGeneral("微服务："+DeployunitName+"\n"+"Interface: "+ModelName+"\n"+"Version: "+Version+"\n"+"接口: "+dubboapi.getApiname());
+                dubboTestResponeData.setGeneral("微服务：" + DeployunitName + "\n" + "Interface: " + ModelName + "\n" + "Version: " + Version + "\n" + "接口: " + dubboapi.getApiname());
                 Condition dubbocasedatacon = new Condition(DubboapiCasedata.class);
                 dubbocasedatacon.createCriteria().andCondition("caseid = " + apicases.getId());
                 List<DubboapiCasedata> dubboapiCasedataList = dubboapiCasedataService.listByCondition(dubbocasedatacon);
@@ -2073,43 +2116,36 @@ public class ApicasesController {
                     }
 //                        ParamValue=GetDubboValue(ParamValue,ScriptParamsValuesMap, ParamsValuesMap, RadomHashMap, DBParamsValuesMap, GlobalVariablesHashMap, EnvVariablesHashMap, Long.parseLong(enviromentid), projectid);
                     String ParamType = dubboapiCasedata.getParamstype();
-                    RequestData = RequestData + "参数名："+ParamName + "  --------参数值：" + ParamValue + "  -------参数类型："+ParamType+"\n";
+                    RequestData = RequestData + "参数名：" + ParamName + "  --------参数值：" + ParamValue + "  -------参数类型：" + ParamType + "\n";
                     ParamsValueList.add(ParamValue);
-                    if(ParamType.equals("String"))
-                    {
+                    if (ParamType.equals("String")) {
                         ParamType = "java.lang.String";
                     }
-                    if(ParamType.equals("List"))
-                    {
+                    if (ParamType.equals("List")) {
                         ParamType = "java.util.List";
                     }
-                    if(ParamType.equals("HashMap"))
-                    {
+                    if (ParamType.equals("HashMap")) {
                         ParamType = "java.util.HashMap";
                     }
-                    if(ParamType.equals("Object"))
-                    {
+                    if (ParamType.equals("Object")) {
                         ParamType = ParamName;
                     }
                     ParamsTypeList.add(ParamType);
                 }
                 dubboTestResponeData.setRequestData(RequestData);
                 String[] Arry = ParamsTypeList.toArray(new String[ParamsTypeList.size()]);
-                Object[] ObArry= ParamsValueList.toArray();
+                Object[] ObArry = ParamsValueList.toArray();
                 DubboHelp dubboHelp = new DubboHelp();
                 long startTime = System.currentTimeMillis();
                 Object result = null;
                 try {
                     dubboHelp.InitApplication(ModelName);
                     dubboHelp.InitRegister(ConnectStr);
-                    dubboHelp.InitIServicegenericService(DeployunitName,ModelName,Version,Group);
-                    result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version,Group, dubboapi.getApiname(), Arry, ObArry);
-                }
-                catch (Exception e)
-                {
-                    return ResultGenerator.genFailedResult("Dubbo服务异常："+e.getMessage());
-                }
-                finally {
+                    dubboHelp.InitIServicegenericService(DeployunitName, ModelName, Version, Group);
+                    result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version, Group, dubboapi.getApiname(), Arry, ObArry);
+                } catch (Exception e) {
+                    return ResultGenerator.genFailedResult("Dubbo服务异常：" + e.getMessage());
+                } finally {
                     dubboTestResponeData.setResponeContent(result.toString());
                     long responeTime = System.currentTimeMillis() - startTime;
                     dubboTestResponeData.setResponeTime(responeTime);
@@ -2136,7 +2172,8 @@ public class ApicasesController {
                     scenecasesDebugReport.setTestplanid(new Long(0));
                     scenecasesDebugReportList.add(scenecasesDebugReport);
                     scenecasesDebugReportService.save(scenecasesDebugReport);
-                    return ResultGenerator.genOkResult(scenecasesDebugReportList);                }
+                    return ResultGenerator.genOkResult(scenecasesDebugReportList);
+                }
             }
         }
         return ResultGenerator.genOkResult();
@@ -2177,8 +2214,7 @@ public class ApicasesController {
         Apicases apicases = apicasesService.getBy("id", Caseid);
         if (apicases == null) {
             return ResultGenerator.genFailedResult("当前用例不存在，请检查是否被删除！");
-        }else
-        {
+        } else {
             Condition rdcon = new Condition(Variables.class);
             rdcon.createCriteria().andCondition("projectid = " + projectid);
             List<Variables> variablesList = variablesService.listByCondition(rdcon);
@@ -2483,7 +2519,7 @@ public class ApicasesController {
                 for (Macdepunit macdepunit : macdepunitList) {
                     long assembleid = macdepunit.getAssembleid();
                     EnviromentAssemble enviromentAssemble = enviromentAssembleService.getById(assembleid);
-                    if (enviromentAssemble.getAssembletype().equals("zookeeper")||enviromentAssemble.getAssembletype().equals("nacos")) {
+                    if (enviromentAssemble.getAssembletype().equals("zookeeper") || enviromentAssemble.getAssembletype().equals("nacos")) {
                         Long MachineID = macdepunit.getMachineid();
                         Machine machine = machineService.getBy("id", MachineID);
                         IP = machine.getIp();
@@ -2504,7 +2540,7 @@ public class ApicasesController {
                     dubboTestResponeData.setDeployunitName(DeployunitName);
                     dubboTestResponeData.setInterfaceService(ModelName);
                     dubboTestResponeData.setVersion(Version);
-                    dubboTestResponeData.setGeneral("微服务："+DeployunitName+"\n"+"Interface: "+ModelName+"\n"+"Version: "+Version+"\n"+"接口: "+dubboapi.getApiname());
+                    dubboTestResponeData.setGeneral("微服务：" + DeployunitName + "\n" + "Interface: " + ModelName + "\n" + "Version: " + Version + "\n" + "接口: " + dubboapi.getApiname());
                     Condition dubbocasedatacon = new Condition(DubboapiCasedata.class);
                     dubbocasedatacon.createCriteria().andCondition("caseid = " + apicases.getId());
                     List<DubboapiCasedata> dubboapiCasedataList = dubboapiCasedataService.listByCondition(dubbocasedatacon);
@@ -2569,41 +2605,35 @@ public class ApicasesController {
                         }
 //                        ParamValue=GetDubboValue(ParamValue,ScriptParamsValuesMap, ParamsValuesMap, RadomHashMap, DBParamsValuesMap, GlobalVariablesHashMap, EnvVariablesHashMap, Long.parseLong(enviromentid), projectid);
                         String ParamType = dubboapiCasedata.getParamstype();
-                        RequestData = RequestData + "参数名："+ParamName + "  --------参数值：" + ParamValue + "  -------参数类型："+ParamType+"\n";
+                        RequestData = RequestData + "参数名：" + ParamName + "  --------参数值：" + ParamValue + "  -------参数类型：" + ParamType + "\n";
                         ParamsValueList.add(ParamValue);
-                        if(ParamType.equals("String"))
-                        {
+                        if (ParamType.equals("String")) {
                             ParamType = "java.lang.String";
                         }
-                        if(ParamType.equals("List"))
-                        {
+                        if (ParamType.equals("List")) {
                             ParamType = "java.util.List";
                         }
-                        if(ParamType.equals("HashMap"))
-                        {
+                        if (ParamType.equals("HashMap")) {
                             ParamType = "java.util.HashMap";
                         }
-                        if(ParamType.equals("Object"))
-                        {
+                        if (ParamType.equals("Object")) {
                             ParamType = ParamName;
                         }
                         ParamsTypeList.add(ParamType);
                     }
                     dubboTestResponeData.setRequestData(RequestData);
                     String[] Arry = ParamsTypeList.toArray(new String[ParamsTypeList.size()]);
-                    Object[] ObArry= ParamsValueList.toArray();
+                    Object[] ObArry = ParamsValueList.toArray();
                     DubboHelp dubboHelp = new DubboHelp();
                     long startTime = System.currentTimeMillis();
                     Object result = null;
                     try {
                         dubboHelp.InitApplication(ModelName);
                         dubboHelp.InitRegister(ConnectStr);
-                        dubboHelp.InitIServicegenericService(DeployunitName,ModelName,Version,Group);
-                        result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version,Group, dubboapi.getApiname(), Arry, ObArry);
-                    }
-                    catch (Exception e)
-                    {
-                        return ResultGenerator.genFailedResult("Dubbo服务异常："+e.getMessage());
+                        dubboHelp.InitIServicegenericService(DeployunitName, ModelName, Version, Group);
+                        result = dubboHelp.CallerIServiceMethod(DeployunitName, ModelName, Version, Group, dubboapi.getApiname(), Arry, ObArry);
+                    } catch (Exception e) {
+                        return ResultGenerator.genFailedResult("Dubbo服务异常：" + e.getMessage());
                     }
                     dubboTestResponeData.setResponeContent(result.toString());
                     long responeTime = System.currentTimeMillis() - startTime;
