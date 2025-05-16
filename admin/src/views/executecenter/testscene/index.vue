@@ -2050,17 +2050,28 @@
           >
             <el-form :inline="true" :model="tmptest" ref="tmptest">
               <el-form-item label="调试目标：" required>
-                <el-input style="width:250px" placeholder="未选择"  readonly="true" v-model="tmptest.casename"/>
+                <el-input style="width:150px" placeholder="未选择"  readonly="true" v-model="tmptest.casename"/>
               </el-form-item>
             <el-form-item label="环境：" prop="enviromentname"  required>
-              <el-select style="width:250px" v-model="tmptest.enviromentname"  placeholder="环境" @change="EnviromentselectChanged($event)" >
+              <el-select style="width:150px" v-model="tmptest.enviromentname"  placeholder="环境" @change="EnviromentselectChanged($event)" >
                 <el-option label="请选择"  value=""  />
                 <div v-for="(enviroment, index) in enviromentnameList" :key="index">
                   <el-option :label="enviroment.enviromentname" :value="enviroment.enviromentname" required />
                 </div>
               </el-select>
             </el-form-item>
-            <el-form-item>
+
+              <el-form-item label="全局Header：" prop="globalheader" >
+              <el-select style="width:115px" v-model="tmptest.globalheadername" placeholder="全局Header" @change="notexistheaderselectChanged($event)">
+                <el-option label="请选择" value="请选择" />
+                <div v-for="(globalheader, index) in globalheaderallList" :key="index">
+                  <el-option :label="globalheader.globalheadername" :value="globalheader.globalheadername" />
+                </div>
+              </el-select>
+              </el-form-item>
+
+
+              <el-form-item>
               <el-button
                 type="success"
                 size="mini"
@@ -3115,6 +3126,7 @@ import { searchdbassertvalue, addapicasesdbassertvalue, updateapicasesdbassertva
 import { getdatabydiccodeList as getdatabydiccodeList } from '@/api/system/dictionary'
 import { getdubboapiListbydeploy as getdubboapiListbydeploy } from '@/api/deployunit/dubboapi'
 import { getcasedatabycaseid, updatedubbocasedata } from '@/api/assets/dubboapicasesdata'
+import { getglobalheaderallList } from '@/api/testvariables/globalheader'
 
 export default {
   name: '测试场景',
@@ -3137,6 +3149,7 @@ export default {
   },
   data() {
     return {
+      globalheaderallList: [],
       showdubbo: false,
       showhttp: false,
       dubbocasedatasList: [],
@@ -3261,6 +3274,7 @@ export default {
       tmptest: {
         casename: '',
         enviromentid: '',
+        globalheadername: '',
         enviromentname: '',
         respone: '',
         code: '',
@@ -3741,10 +3755,28 @@ export default {
   },
 
   methods: {
+    notexistheaderselectChanged(e) {
+      if (e === '请选择') {
+        this.tmptestdata.globalheaderid = 0
+      } else {
+        for (let i = 0; i < this.globalheaderallList.length; i++) {
+          if (this.globalheaderallList[i].globalheadername === e) {
+            this.tmptestdata.globalheaderid = this.globalheaderallList[i].id
+          }
+        }
+      }
+    },
     updatedubbocasedata(datas) {
       updatedubbocasedata(datas).then(response => {
       }).catch(res => {
         this.$message.error('更新Dubbo用例值失败')
+      })
+    },
+    getglobalheaderallList() {
+      getglobalheaderallList(this.search).then(response => {
+        this.globalheaderallList = response.data
+      }).catch(res => {
+        this.$message.error('加载全局Header列表失败')
       })
     },
     getcasedatabycaseid() {
@@ -5608,6 +5640,7 @@ export default {
       this.tmpdbcondition.projectid = window.localStorage.getItem('pid')
     },
     async showDebugSceneDialog(index) {
+      this.getglobalheaderallList()
       this.showdubbo = false
       this.showhttp = false
       this.dubbocasedatasList = null

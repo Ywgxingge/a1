@@ -1138,11 +1138,8 @@ public class ApicasesController {
         String enviromentid = param.get("enviromentid").toString();
         Long sceneid = Long.parseLong(param.get("sceneid").toString());
         String scenename = param.get("scenename").toString();
-
         Long projectid = Long.parseLong(param.get("projectid").toString());
         Long globalheaderid = Long.parseLong(param.get("globalheaderid").toString());
-
-
         Condition scenecon = new Condition(Apicases.class);
         scenecon.createCriteria().andCondition("projectid = " + projectid)
                 .andCondition("testscenenid = " + sceneid);
@@ -1151,7 +1148,6 @@ public class ApicasesController {
         if (testsceneTestcaseList.size() == 0) {
             return ResultGenerator.genFailedResult("当前测试场景下无测试用例，请先装载用例后再调试！");
         }
-
         //先获取场景的前置结果
         HashMap<String, String> SceneParamsValuesMap = new HashMap<>();
         HashMap<String, String> SceneDBParamsValuesMap = new HashMap<>();
@@ -1678,7 +1674,6 @@ public class ApicasesController {
         String enviromentid = param.get("enviromentid").toString();
         Long sceneid = Long.parseLong(param.get("sceneid").toString());
         String scenename = param.get("scenename").toString();
-
         Long projectid = Long.parseLong(param.get("projectid").toString());
         Long globalheaderid = Long.parseLong(param.get("globalheaderid").toString());
         Long Caseid = Long.parseLong(param.get("caseid").toString());
