@@ -32,6 +32,7 @@ CREATE TABLE `account` (
   `password` varchar(512) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL COMMENT '密码',
   `register_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
   `login_time` datetime DEFAULT NULL COMMENT '上一次登录时间',
+  `nickname` varchar(20) CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL COMMENT '昵称',
   PRIMARY KEY (`id`),
   UNIQUE KEY `ix_account_name` (`name`),
   UNIQUE KEY `ix_account_email` (`email`)
