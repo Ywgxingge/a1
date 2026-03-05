@@ -9,9 +9,13 @@ package com.zoctan.api.core.service;
  @create 2020/11/30
 */
 import org.apache.http.client.CookieStore;
+import org.apache.http.config.Registry;
+import org.apache.http.config.RegistryBuilder;
 import org.apache.http.conn.ClientConnectionManager;
 import org.apache.http.conn.scheme.Scheme;
 import org.apache.http.conn.scheme.SchemeRegistry;
+import org.apache.http.conn.socket.ConnectionSocketFactory;
+import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLSocketFactory;
@@ -19,6 +23,7 @@ import org.apache.http.conn.ssl.TrustSelfSignedStrategy;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.ssl.SSLContexts;
 
 import javax.net.ssl.SSLContext;
@@ -29,31 +34,65 @@ import java.security.cert.X509Certificate;
 
 //用于进行Https请求的HttpClient
 public class SSLClient extends DefaultHttpClient{
-    public SSLClient() throws Exception{
-        super();
-        SSLContext ctx = SSLContext.getInstance("TLS");
-        X509TrustManager tm = new X509TrustManager() {
-            @Override
-            public void checkClientTrusted(X509Certificate[] chain,
-                                           String authType) throws CertificateException {
-            }
-            @Override
-            public void checkServerTrusted(X509Certificate[] chain,
-                                           String authType) throws CertificateException {
-            }
-            @Override
-            public X509Certificate[] getAcceptedIssuers() {
-                return null;
-            }
-        };
-        ctx.init(null, new TrustManager[]{tm}, null);
-        SSLSocketFactory ssf = new SSLSocketFactory(ctx,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        ClientConnectionManager ccm = this.getConnectionManager();
-        SchemeRegistry sr = ccm.getSchemeRegistry();
-        sr.register(new Scheme("https", 443, ssf));
+//    public SSLClient() throws Exception{
+//        super();
+//        SSLContext ctx = SSLContext.getInstance("TLS");
+//        X509TrustManager tm = new X509TrustManager() {
+//            @Override
+//            public void checkClientTrusted(X509Certificate[] chain,
+//                                           String authType) throws CertificateException {
+//            }
+//            @Override
+//            public void checkServerTrusted(X509Certificate[] chain,
+//                                           String authType) throws CertificateException {
+//            }
+//            @Override
+//            public X509Certificate[] getAcceptedIssuers() {
+//                return null;
+//            }
+//        };
+//        ctx.init(null, new TrustManager[]{tm}, null);
+//        SSLSocketFactory ssf = new SSLSocketFactory(ctx,SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
+//        ClientConnectionManager ccm = this.getConnectionManager();
+//        SchemeRegistry sr = ccm.getSchemeRegistry();
+//        sr.register(new Scheme("https", 443, ssf));
+//    }
+
+    public static CloseableHttpClient createSSLClientDefault(CookieStore cookieStore) {
+        try {
+            // 创建信任所有证书的TrustManager
+            TrustManager[] trustAllCerts = new TrustManager[] {
+                    new X509TrustManager() {
+                        public X509Certificate[] getAcceptedIssuers() { return null; }
+                        public void checkClientTrusted(X509Certificate[] certs, String authType) { }
+                        public void checkServerTrusted(X509Certificate[] certs, String authType) { }
+                    }
+            };
+
+            SSLContext sslContext = SSLContext.getInstance("TLS");
+            sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
+
+            SSLConnectionSocketFactory sslSocketFactory = new SSLConnectionSocketFactory(
+                    sslContext, NoopHostnameVerifier.INSTANCE);
+
+            Registry<ConnectionSocketFactory> socketFactoryRegistry =
+                    RegistryBuilder.<ConnectionSocketFactory>create()
+                            .register("http", PlainConnectionSocketFactory.getSocketFactory())
+                            .register("https", sslSocketFactory)
+                            .build();
+
+            PoolingHttpClientConnectionManager connectionManager =
+                    new PoolingHttpClientConnectionManager(socketFactoryRegistry);
+
+            return HttpClients.custom()
+                    .setConnectionManager(connectionManager)
+                    .build();
+        } catch (Exception e) {
+            throw new RuntimeException("创建SSL客户端失败", e);
+        }
     }
 
-    public static CloseableHttpClient createSSLClientDefault(CookieStore cookieStore) throws Exception {
+    public static CloseableHttpClient createSSLClientDefaultold(CookieStore cookieStore) throws Exception {
 //        SSLContext sslContext;
         try {
             SSLConnectionSocketFactory scsf = new SSLConnectionSocketFactory(

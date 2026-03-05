@@ -196,7 +196,9 @@ public class TestCaseHelp {
                 String UseInterfacevariables = "<" + Interfacevariables + ">";
                 if (resource.contains(UseInterfacevariables)) {
                     Object VariableValue = InterfaceMap.get(Interfacevariables);// GetVariablesObjectValues("$" +Interfacevariables, ParamsValuesMap);
-                    resource = resource.replace(UseInterfacevariables, VariableValue.toString());
+                    int index = VariableValue.toString().indexOf(",");
+                    resource = resource.replace(UseInterfacevariables, VariableValue.toString().substring(index + 1));
+                    TestCaseHelp.log.info("fix bug InterfaceMap：" + VariableValue.toString().substring(index + 1));
                 }
             }
 
@@ -205,7 +207,9 @@ public class TestCaseHelp {
                 String UseDBvariables = "<<" + DBvariables + ">>";
                 if (resource.contains(UseDBvariables)) {
                     Object VariableValue = DBMap.get(DBvariables);
-                    resource = resource.replace(UseDBvariables, VariableValue.toString());
+                    int index = VariableValue.toString().indexOf(",");
+                    resource = resource.replace(UseDBvariables, VariableValue.toString().substring(index + 1));
+                    TestCaseHelp.log.info("fix bug DBMap：" + VariableValue.toString().substring(index + 1));
                 }
             }
             //4.全局变量替换

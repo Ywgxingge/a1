@@ -3,7 +3,7 @@
     <hamburger class="hamburger-container" :toggleClick="toggleSideBar" :isActive="sidebar.opened" />
     <Levelbar />
 
-      <el-select  class="project-container" v-model="projectname"   placeholder="默认项目" @change="exectypeselectChanged($event)" >
+      <el-select filterable  class="project-container" v-model="projectname"   placeholder="默认项目" @change="exectypeselectChanged($event)" >
         <div v-for="(project, index) in pList" :key="index">
           <el-option :label="project.projectname" :value="project.projectname" required />
         </div>

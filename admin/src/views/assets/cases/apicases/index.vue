@@ -4348,6 +4348,7 @@
       this.tmpcasetype = this.$route.query.casetype
       this.search.projectid = window.localStorage.getItem('pid')
       this.getencrytypeList()
+      this.getdepunitLists()
       this.getDEcrytypeList()
       this.getapicasesList()
       this.getalltestcondition()

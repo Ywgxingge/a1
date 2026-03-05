@@ -32,11 +32,11 @@ hs_err_pid*
 *.DS_Store
 \.idea/*
 
-autoengine/
-autohttpf/
-slaverservice/
+#autoengine/
+#autohttpf/
+#slaverservice/
 !Release/v1.0/AutoMeter/slaverservice
-dispatchservice/
+#dispatchservice/
 !Release/v1.0/AutoMeter/dispatchservice
 jm/
 BackupData/
