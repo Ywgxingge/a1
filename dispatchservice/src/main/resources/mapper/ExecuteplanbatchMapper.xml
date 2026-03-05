@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zoctan.api.mapper.ExecuteplanbatchMapper">
+  <resultMap id="BaseResultMap" type="com.zoctan.api.entity.Executeplanbatch">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="executeplanid" jdbcType="BIGINT" property="executeplanid" />
+    <result column="executeplanname" jdbcType="VARCHAR" property="executeplanname" />
+    <result column="batchname" jdbcType="VARCHAR" property="batchname" />
+    <result column="status" jdbcType="VARCHAR" property="status" />
+    <result column="source" jdbcType="VARCHAR" property="source" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="lastmodify_time" jdbcType="TIMESTAMP" property="lastmodifyTime" />
+    <result column="creator" jdbcType="VARCHAR" property="creator" />
+    <result column="projectid" jdbcType="BIGINT" property="projectid" />
+    <result column="exectype" jdbcType="VARCHAR" property="exectype" />
+    <result column="usetype" jdbcType="VARCHAR" property="usetype" />
+    <result column="execdate" jdbcType="VARCHAR" property="execdate" />
+    <result column="sceneid" jdbcType="BIGINT" property="sceneid" />
+    <result column="projectid" jdbcType="BIGINT" property="projectid" />
+    <result column="scenename" jdbcType="VARCHAR" property="scenename" />
+    <result column="memo" jdbcType="VARCHAR" property="memo" />
+  </resultMap>
+
+  <select id="getbatchbyexectype" resultMap="BaseResultMap">
+    SELECT a.*
+    FROM executeplanbatch a
+    where a.exectype=#{exectype} and a.status='初始' and a.execdate between DATE_FORMAT(CURDATE(),'%Y-%m-%d %H:%i:%s')
+      and  DATE_FORMAT(date_sub(curdate(),interval -1 day),'%Y-%m-%d %H:%i:%s')
+  </select>
+
+  <select id="getbatchbyplan" resultMap="BaseResultMap">
+    SELECT a.*
+    FROM executeplanbatch a
+    where a.executeplanid=#{executeplanid}
+  </select>
+
+  <select id="getbatchidbyplanidandbatchnameandsceneid" resultMap="BaseResultMap">
+    SELECT a.*
+    FROM executeplanbatch a
+    where a.executeplanid=#{executeplanid} and batchname =#{batchname} and sceneid =#{sceneid}
+  </select>
+
+  <update id="updatestatusbyplanandbatch">
+    update  executeplanbatch set status=#{status} , lastmodify_time = DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s') where
+      executeplanid = #{executeplanid}  and batchname = #{batchname}
+  </update>
+
+
+  <select id="getrecentbatch" resultMap="BaseResultMap">
+    select * from executeplanbatch a inner join executeplan b on a.executeplanid=b.id where a.status =#{status} and a.exectype=#{exectype} and b.usetype=#{usetype} order by a.create_time ASC limit 1
+  </select>
+
+  <select id="getrecentsinglebatch" resultMap="BaseResultMap">
+    select * from executeplanbatch a where a.status =#{status} and exectype=#{exectype} and executeplanid = #{executeplanid}  and batchname = #{batchname}
+    order by a.create_time ASC limit 1
+  </select>
+
+  <select id="getplanbatch" resultMap="BaseResultMap">
+    select * from executeplanbatch a where a.status =#{status} and exectype=#{exectype} and executeplanid = #{executeplanid}  and batchname = #{batchname}
+  </select>
+
+  <select id="getrecentallbatch" resultMap="BaseResultMap">
+    select DISTINCT executeplanid,batchname from executeplanbatch a inner join executeplan b  where a.status =#{status} and a.exectype=#{exectype} and  b.usetype=#{usetype}
+  </select>
+
+
+  <select id="getbatchtestscene" resultMap="BaseResultMap">
+    select * from executeplanbatch a where a.status =#{status} and executeplanid = #{executeplanid}  and batchname = #{batchname}
+  </select>
+
+  <update id="updateconditionfail" >
+    update  executeplanbatch set status='已停止', memo=#{memo}  where executeplanid = #{executeplanid}  and batchname = #{batchname}
+  </update>
+
+  <update id="updateconditionstatus" >
+    update  executeplanbatch set status=#{status}, memo=#{memo}  where executeplanid = #{executeplanid}  and batchname = #{batchname}
+  </update>
+
+
+
+  <insert id="saveplanbatchscenen">
+    INSERT INTO executeplanbatch (sceneid,scenename,executeplanid,projectid,status,source,executeplanname,batchname,
+    creator,exectype,execdate,create_time,lastmodify_time)
+    VALUES
+    <foreach collection="casedataList" item="item" index="index" separator=",">
+      (#{item.sceneid},#{item.scenename},#{item.executeplanid}, #{item.projectid},#{item.status}, #{item.source},
+      #{item.executeplanname},#{item.batchname},#{item.creator},#{item.exectype},#{item.execdate},DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s'),
+      DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s'))
+    </foreach>
+  </insert>
+</mapper>
