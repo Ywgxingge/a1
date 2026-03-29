@@ -1,4 +1,4 @@
-FROM openjdk:8
+FROM openjdk:8-jre-slim
 ENV TZ=Asia/Shanghai
 USER root
 WORKDIR /home/conditionservice
