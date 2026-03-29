@@ -69,7 +69,7 @@
 [文档](http://110.40.223.194:8090/archives/jie-shao-autometer)
 
 欢迎一起讨论
-![输入图片说明](https://gitee.com/season-fan/autometer-api/raw/master/img/dy.jpg)
+![输入图片说明](https://gitee.com/season-fan/autometer-api/raw/master/img/dyseason.jpeg)
 
 ## License & Copyright
 License & Copyright
